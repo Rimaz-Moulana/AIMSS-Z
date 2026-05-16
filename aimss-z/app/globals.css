@@ -1,0 +1,123 @@
+:root {
+  --primary-color: #004d4d;
+  /* Deep Teal */
+  --secondary-color: #800000;
+  /* Maroon */
+  --accent-color: #ffd700;
+  /* Gold */
+  --background-color: #f8f9fa;
+  /* Off-white */
+  --text-color: #333333;
+  /* Dark Gray */
+  --white: #ffffff;
+  --gray-light: #e9ecef;
+
+  --font-primary: 'Inter', sans-serif;
+  --font-heading: 'Roboto', sans-serif;
+}
+
+[data-theme="dark"] {
+  --primary-color: #00a5a5;
+  /* Lighter Teal for dark mode */
+  --secondary-color: #cc3333;
+  /* Lighter Maroon */
+  --accent-color: #ffcc00;
+  /* Slightly muted Gold */
+  --background-color: #1a1a1a;
+  /* Dark background */
+  --text-color: #e0e0e0;
+  /* Light Gray text */
+  --white: #ffffff;
+  --gray-light: #2d2d2d;
+  /* Darker gray for dark mode */
+}
+
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  font-family: var(--font-primary);
+  background-color: var(--background-color);
+  color: var(--text-color);
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  margin-bottom: 1rem;
+  color: var(--primary-color);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+}
+
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.section {
+  padding: 4rem 0;
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 2.5rem 0;
+  }
+
+  .container {
+    padding: 0 1.5rem;
+  }
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: 5px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background-color: #003333;
+}
+
+.btn-secondary {
+  background-color: var(--secondary-color);
+  color: var(--white);
+}
+
+.btn-secondary:hover {
+  background-color: #660000;
+}

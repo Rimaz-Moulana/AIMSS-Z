@@ -1,0 +1,83 @@
+.introContent {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto 3rem;
+}
+
+.introContent h2 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.introContent p {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: #555;
+}
+
+.missionVisionGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+.mvBox {
+  background: var(--white);
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border-left: 5px solid var(--secondary-color);
+}
+
+.mvBox h3 {
+  color: var(--secondary-color);
+  margin-bottom: 1rem;
+}
+
+.sectionTitle {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 3rem;
+}
+
+.sectionTitleWhite {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 3rem;
+  color: var(--white);
+}
+
+.statsSection {
+  background-color: var(--primary-color) !important;
+  color: var(--white);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+.centerBtn {
+  text-align: center;
+  margin-top: 3rem;
+}
+
+.ctaContainer {
+  text-align: center;
+}
+
+.ctaContainer p {
+  font-size: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .missionVisionGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

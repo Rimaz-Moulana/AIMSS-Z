@@ -1,0 +1,112 @@
+.header {
+    background-color: var(--primary-color);
+    color: var(--white);
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.navContainer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logoSection {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.logoImage {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--white);
+}
+
+.logoText {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.desktopNav {
+    display: none;
+}
+
+.navLink {
+    margin-left: 2rem;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.navLink:hover {
+    color: var(--accent-color);
+}
+
+.themeToggle {
+    background: none;
+    border: none;
+    color: var(--white);
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    border-radius: 50%;
+}
+
+.themeToggle:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--accent-color);
+    transform: rotate(15deg);
+}
+
+.menuButton {
+    font-size: 1.5rem;
+    color: var(--white);
+}
+
+.mobileNav {
+    background-color: var(--primary-color);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.mobileNavLink {
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--white);
+    text-align: center;
+    transition: background-color 0.3s;
+}
+
+.mobileNavLink:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 768px) {
+    .desktopNav {
+        display: block;
+    }
+
+    .menuButton {
+        display: none;
+    }
+
+    .mobileNav {
+        display: none !important;
+        /* Force hide on desktop even if state is open */
+    }
+}
