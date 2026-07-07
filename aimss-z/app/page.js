@@ -2,6 +2,7 @@ import Hero from '@/components/Hero';
 import Section from '@/components/Section';
 import Card from '@/components/Card';
 import Stats from '@/components/Stats';
+import CommunitySection from '@/components/CommunitySection';
 import { sliderData, activities, stats } from '@/data/mockData';
 import styles from './page.module.css';
 import Link from 'next/link';
@@ -68,15 +69,7 @@ export default function Home() {
         </div>
       </Section>
 
-      <Section background="alt">
-        <h2 className={styles.sectionTitle}>Join Our Mission</h2>
-        <div className={styles.ctaContainer}>
-          <p>Help us build a brighter future for the next generation of scientists and doctors.</p>
-          <Link href="/contact" className="btn btn-secondary">
-            Get Involved
-          </Link>
-        </div>
-      </Section>
+      <CommunitySection />
     </main>
   );
 }
