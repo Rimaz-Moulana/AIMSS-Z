@@ -16,10 +16,7 @@ const Footer = () => {
                         Transforming Zahira National School into a center for excellence in Science education.
                     </p>
                     <div className={styles.socialIcons}>
-                        <a href="#" aria-label="Facebook"><FaFacebook /></a>
-                        <a href="#" aria-label="Twitter"><FaTwitter /></a>
-                        <a href="#" aria-label="Instagram"><FaInstagram /></a>
-                        <a href="#" aria-label="LinkedIn"><FaLinkedin /></a>
+                        <a href="https://www.facebook.com/share/187iZDm2rB/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FaFacebook /></a>
                     </div>
                 </div>
 
@@ -37,8 +34,8 @@ const Footer = () => {
                     <h4>Contact Us</h4>
                     <p>Zahira National School</p>
                     <p>Hambantota, Sri Lanka</p>
-                    <p>Email: info@aimss-z.org</p>
-                    <p>Phone: +94 11 234 5678</p>
+                    <p>Email: <a href="mailto:aimssatzahira@gmail.com">aimssatzahira@gmail.com</a></p>
+                    <p>Phone: <a href="tel:+94772254522">+94 772254522</a></p>
                 </div>
             </div>
 
