@@ -95,24 +95,38 @@ export const stats = [
 export const events = [
   {
     id: 1,
-    title: "Annual Science Day",
-    date: "2023-10-15",
-    image: "https://images.unsplash.com/photo-1564981797816-1043664bf78d?q=80&w=1974&auto=format&fit=crop",
-    description: "A day filled with scientific exhibitions and competitions."
+    title: "Successful Second Fundraising Colombo Visit",
+    date: "17th & 18th Jan 2026",
+    image: "/images/colombo-visit-2026.jpg",
+    description: "With the invaluable guidance and support of Mr. Azmi Thassim, we successfully achieved our fundraising objectives during the second Colombo visit."
   },
   {
     id: 2,
-    title: "Parents Meeting 2024",
-    date: "2024-01-20",
-    image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=2070&auto=format&fit=crop",
-    description: "Discussion on student progress and future plans."
+    title: "Successful Fundraising Colombo Visit",
+    date: "2023",
+    image: "/images/colombo-visit-2023.jpg",
+    description: "Leading of our principal Mr.M.M.M.Rizan"
   },
   {
     id: 3,
-    title: "Leadership Workshop",
-    date: "2024-03-10",
-    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2070&auto=format&fit=crop",
-    description: "Empowering students with leadership skills."
+    title: "Seminar Series 2024 A/L",
+    date: "2024",
+    image: "/images/seminar-2024.jpg",
+    description: "Science Union Well Wishers"
+  },
+  {
+    id: 4,
+    title: "Annual General Meeting 2023 & Marumalarchi Donors Meeting",
+    date: "2023",
+    image: "/images/agm-2023.jpg",
+    description: "Annual General Meeting and Marumalarchi Donors Meeting"
+  },
+  {
+    id: 5,
+    title: "Seminar Series 2025 A/L",
+    date: "2025",
+    image: "/images/seminar-2025.jpg",
+    description: "Special Thanks to SCPH & Science Union Well Wishers"
   }
 ];
 
