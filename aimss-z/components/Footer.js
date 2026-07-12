@@ -34,7 +34,7 @@ const Footer = () => {
                     <h4>Contact Us</h4>
                     <p>Zahira National School</p>
                     <p>Hambantota, Sri Lanka</p>
-                    <p>Email: <a href="mailto:aimssatzahira@gmail.com">aimssatzahira@gmail.com</a></p>
+                    <p>Email: <a href="mailto:zahirascienceunio@gmail.com">zahirascienceunio@gmail.com</a></p>
                     <p>Phone: <a href="tel:+94772254522">+94 772254522</a></p>
                 </div>
             </div>

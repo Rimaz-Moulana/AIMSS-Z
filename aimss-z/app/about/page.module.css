@@ -76,11 +76,57 @@
 .memberImage {
     width: 150px;
     height: 150px;
+    display: block;
+    margin: 0 auto 1rem;
     border-radius: 50%;
-    margin: 0 auto 1.5rem;
-    background-size: cover;
-    background-position: center;
+    overflow: hidden;
     border: 4px solid var(--gray-light);
+    background-color: var(--white);
+    object-fit: contain;
+}
+
+.memberRole {
+    color: var(--secondary-color);
+    font-weight: 700;
+    margin-top: 0.25rem;
+}
+
+.memberDegree {
+    color: var(--text-muted);
+    margin: 0.25rem 0 0.5rem;
+    font-size: 0.95rem;
+}
+
+.principalSection {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.principalCard {
+    background: var(--white);
+    padding: 2rem;
+    text-align: center;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    max-width: 360px;
+}
+
+.principalImage {
+    width: 200px;
+    height: 200px;
+    display: block;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid var(--gray-light);
+    object-fit: cover;
+    transition: transform 0.35s ease, box-shadow 0.25s ease;
+}
+
+.principalCard:hover .principalImage {
+    transform: scale(1.04);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12);
 }
 
 @media (min-width: 768px) {

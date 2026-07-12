@@ -1,5 +1,5 @@
 import Section from '@/components/Section';
-import { committee } from '@/data/mockData';
+import { committee, principal } from '@/data/mockData';
 import styles from './page.module.css';
 
 export default function About() {
@@ -46,15 +46,23 @@ export default function About() {
 
             <Section background="alt">
                 <h2 className={styles.sectionTitle}>Executive Committee</h2>
+
+                <div className={styles.principalSection}>
+                    <div className={styles.principalCard}>
+                        <img src={principal.image} alt={principal.name} className={styles.principalImage} />
+                        <h3>{principal.name}</h3>
+                        <p className={styles.memberDegree}>{principal.description}</p>
+                        <p className={styles.memberRole}>{principal.role}</p>
+                    </div>
+                </div>
+
                 <div className={styles.committeeGrid}>
                     {committee.map((member) => (
                         <div key={member.id} className={styles.memberCard}>
-                            <div
-                                className={styles.memberImage}
-                                style={{ backgroundImage: `url(${member.image})` }}
-                            />
+                            <img src={member.image} alt={member.name} className={styles.memberImage} />
                             <h3>{member.name}</h3>
-                            <p>{member.role}</p>
+                            <p className={styles.memberDegree}>{member.description}</p>
+                            <p className={styles.memberRole}>{member.role}</p>
                         </div>
                     ))}
                 </div>

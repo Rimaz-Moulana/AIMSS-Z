@@ -112,7 +112,7 @@ export const events = [
     title: "Seminar Series 2024 A/L",
     date: "2024",
     image: "/images/seminar-2024.jpg",
-    description: "Science Union Well Wishers"
+    description: "Special Thanks to Science Union Well Wishers"
   },
   {
     id: 4,
@@ -128,25 +128,44 @@ export const events = [
     image: "/images/seminar-2025.jpg",
     description: "Special Thanks to SCPH & Science Union Well Wishers"
   }
+  ,
+  {
+    id: 6,
+    title: "2025 A/L Batch Intake",
+    date: "2025",
+    image: "/images/2025.jpeg",
+    description: "Led by the Principal and the Science Union President."
+  }
 ];
 
 export const committee = [
   {
     id: 1,
-    name: "Mr. Rizvi",
+    name: "Mr. T.R. Hassan",
     role: "President",
-    image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=1974&auto=format&fit=crop"
+    image: "/images/president.jpeg",
+    description: "B.Eng (Hons)"
   },
   {
     id: 2,
-    name: "Mrs. Fatima",
+    name: "Mrs. F. Ferosa Banu",
     role: "Secretary",
-    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=1976&auto=format&fit=crop"
+    image: "/images/secretary.jpeg",
+    description: "BSc (Hons), MSc, PGDE"
   },
   {
     id: 3,
-    name: "Mr. Ahamed",
+    name: "Mr. M.A.M. Afras",
     role: "Treasurer",
-    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=2070&auto=format&fit=crop"
+    image: "/images/tresurer.jpeg",
+    description: "BSc Eng (Hons)"
   }
 ];
+
+export const principal = {
+  id: 1,
+  name: "Mr. M.M.M. Rizan",
+  role: "Principal",
+  image: "/images/principal.jpg",
+  description: "Principal, Zahira National School"
+};
