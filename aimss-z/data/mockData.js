@@ -87,9 +87,9 @@ export const futurePlans = [
 
 export const stats = [
   { id: 1, label: "Students Guided", value: 500, suffix: "+" },
-  { id: 2, label: "University Entrants", value: 50, suffix: "+" },
-  { id: 3, label: "Years of Service", value: 10, suffix: "+" },
-  { id: 4, label: "Seminars Conducted", value: 100, suffix: "+" },
+  { id: 2, label: "University Entrants", value: 30, suffix: "+" },
+  { id: 3, label: "Years of Service", value: 6, suffix: "+" },
+  { id: 4, label: "Seminars Conducted", value: 80, suffix: "+" },
 ];
 
 export const events = [
@@ -135,6 +135,54 @@ export const events = [
     date: "2025",
     image: "/images/2025.jpeg",
     description: "Led by the Principal and the Science Union President."
+  }
+  , 
+  {
+    id: 7,
+    title: "Motivation & Capacity Building Program - 2026",
+    date: "2nd June 2026",
+    image: "/images/motivation.jpeg",
+    description: "it's conducted by the Ash-Sheik Ihraz(Deeni) & Mr.M.I.M.Inshaf"
+  }
+  ,
+   {
+    id: 8,
+    title: "Book Donation Program for A/L Science Stream",
+    date: "2025",
+    image: "/images/donation.jpeg",
+    description: "Mr. Rasheed Hassan donated valuable books worth Rs. 58,000 to the A/L Science stream. The donation was handed over to the school by his father."
+  }
+  ,
+   {
+    id: 9,
+    title: "Successful Seminar & Motivation Program For 2023 batch & 2024 batch",
+    date: "2023",
+    image: "/images/edupedia.jpeg",
+    description: "Conducted by University of Ruhuna Muslim Majlis, Engaged students with impactful speakers and interactive sessions."
+  }
+  ,
+    {
+    id: 10,
+    title: "Sponsored by AIMSS@Z to felicitate the academic year 2024/2025 State University and National College of Education enrolled students",
+    date: "2024",
+    image: "/images/award.jpeg",
+    description: "In recognition of their achievements, 24 students((for all streams studenst) received Appreciation Shields for gaining admission to State Universities and National Colleges of Education – Academic Year 2024/2025."
+  }
+  ,
+  {
+    id: 11,
+    title: "2024 A/L batch students progress & Parents meeting",
+    date: "2024",
+    image: "/images/parents.jpeg",
+    description: "Lead by the Principal and the Science Union President, this meeting focused on discussing the progress of the 2024 A/L batch students with digitalize data and addressing any concerns or queries from parents."
+  }
+  ,
+  {
+    id: 12,
+    title: "Monthly Science Union executive members meeting",
+    date: "2024",
+    image: "/images/staff.jpeg",
+    description: "Discussed the progress of the A/L, and O/L batch students and planned for upcoming events and activities."  
   }
 ];
 

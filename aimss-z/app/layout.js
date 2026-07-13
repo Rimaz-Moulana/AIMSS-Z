@@ -10,9 +10,18 @@ const roboto = Roboto({ weight: ["400", "700"], subsets: ["latin"], variable: "-
 export const metadata = {
   title: "AIMSS@Z | Zahira National School Hambantota",
   description: "Association for Improvement of Mathematics and Science Streams at Zahira National School Hambantota.",
+  metadataBase: new URL('https://aimss-z.vercel.app'),
+  manifest: '/manifest.json',
   icons: {
     icon: '/images/aims.jpg',
+    apple: '/images/aims.jpg',
   },
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0f766e',
 };
 
 export default function RootLayout({ children }) {

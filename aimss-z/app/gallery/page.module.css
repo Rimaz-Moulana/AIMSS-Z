@@ -24,9 +24,9 @@
 }
 
 .eventImage {
+    position: relative;
     height: 250px;
-    background-size: cover;
-    background-position: center;
+    width: 100%;
 }
 
 .eventContent {

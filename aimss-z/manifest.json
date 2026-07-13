@@ -1,0 +1,22 @@
+{
+  "name": "AIMSS@Z",
+  "short_name": "AIMSS@Z",
+  "description": "Association for Improvement of Mathematics and Science Streams at Zahira National School Hambantota.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/images/aims.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/images/aims.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
