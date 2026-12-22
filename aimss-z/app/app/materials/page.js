@@ -29,9 +29,27 @@ export default function StudentMaterialsPage() {
   const [stream, setStream] = useState('');
   const [subjects, setSubjects] = useState([]);
   const [selectedSubjectName, setSelectedSubjectName] = useState(null);
-  const [activeTab, setActiveTab] = useState('notes'); // 'notes' | 'videos' | 'papers'
+  const [activeTab, setActiveTab] = useState('notes'); // 'notes' | 'videos' | 'papers' | 'tutor'
   const [activeVideo, setActiveVideo] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [tutorQuestion, setTutorQuestion] = useState('');
+  const [tutorReply, setTutorReply] = useState('');
+  const [tutorLoading, setTutorLoading] = useState(false);
+
+  const askTutor = async (e) => {
+    e.preventDefault();
+    if (!tutorQuestion.trim() || !selectedSubjectName) return;
+    setTutorLoading(true);
+    setTutorReply('');
+    try {
+      const res = await apiPost('/api/ai/tutor', { subject: selectedSubjectName, question: tutorQuestion });
+      setTutorReply(res.reply);
+    } catch (err) {
+      setTutorReply(`Error: ${err.message}`);
+    } finally {
+      setTutorLoading(false);
+    }
+  };
 
   const load = async () => {
     try {
@@ -195,6 +213,13 @@ export default function StudentMaterialsPage() {
           >
             Paper PDFs ({selectedSubject.counts.papers})
           </button>
+          <button
+            onClick={() => setActiveTab('tutor')}
+            className={`btn ${activeTab === 'tutor' ? 'btn-primary' : 'btn-secondary'}`}
+            style={{ padding: '0.45rem 0.9rem', fontSize: '0.85rem' }}
+          >
+            AI Tutor
+          </button>
         </div>
       </div>
 
@@ -349,6 +374,35 @@ export default function StudentMaterialsPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+        </div>
+      )}
+      {/* TAB 4: AI STUDY TUTOR */}
+      {activeTab === 'tutor' && (
+        <div className={styles.card}>
+          <h3>{selectedSubject.subject} — AI Study Tutor</h3>
+          <p style={{ fontSize: '0.88rem', opacity: 0.8, marginBottom: '0.85rem' }}>
+            Ask any A/L {selectedSubject.subject} question for step-by-step explanations.
+          </p>
+          <form onSubmit={askTutor} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <textarea
+              className={styles.textarea}
+              rows={3}
+              value={tutorQuestion}
+              onChange={(e) => setTutorQuestion(e.target.value)}
+              placeholder={`Ask a ${selectedSubject.subject} question...`}
+              required
+            />
+            <div>
+              <button type="submit" className="btn btn-primary" disabled={tutorLoading}>
+                {tutorLoading ? 'Thinking...' : 'Ask AI Tutor'}
+              </button>
+            </div>
+          </form>
+          {tutorReply && (
+            <div style={{ marginTop: '1rem', padding: '1rem', borderRadius: '8px', background: 'var(--gray-light)', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
+              {tutorReply}
             </div>
           )}
         </div>

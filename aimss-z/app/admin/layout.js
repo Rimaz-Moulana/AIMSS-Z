@@ -13,6 +13,7 @@ import {
   FaInbox,
   FaGlobe,
   FaPalette,
+  FaRobot,
   FaSignOutAlt,
 } from 'react-icons/fa';
 import { useAuth } from '@/app/context/AuthContext';
@@ -44,9 +45,10 @@ export default function AdminLayout({ children }) {
     { href: '/admin/videos', label: 'Video Lessons', icon: <FaVideo /> },
     { href: '/admin/materials', label: 'Study Materials', icon: <FaFilePdf /> },
     { href: '/admin/exams', label: 'Exams & Analytics', icon: <FaClipboardCheck /> },
+    { href: '/admin/ai-papers', label: 'AI Paper Generator', icon: <FaRobot /> },
     { href: '/admin/submissions', label: 'Submissions', icon: <FaInbox /> },
     { href: '/admin/cms', label: 'Website CMS', icon: <FaGlobe /> },
-    { href: '/admin/settings', label: 'Appearance', icon: <FaPalette /> },
+    { href: '/admin/settings', label: 'Appearance & AI', icon: <FaPalette /> },
   ];
 
   const handleLogout = async () => {
