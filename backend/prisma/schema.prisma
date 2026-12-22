@@ -320,19 +320,23 @@ model TeacherSession {
 }
 
 model MonthlySalaryPayment {
-  id           String        @id @default(uuid())
-  teacherId    String        @map("teacher_id")
-  teacher      User          @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-  year         Int
-  month        Int
-  totalMinutes Int           @map("total_minutes")
-  totalAmount  Float         @map("total_amount")
-  status       PayrollStatus @default(PENDING)
-  paidAt       DateTime?     @map("paid_at")
-  referenceNo  String?       @map("reference_no")
-  notes        String?
-  createdAt    DateTime      @default(now()) @map("created_at")
-  updatedAt    DateTime      @updatedAt @map("updated_at")
+  id              String        @id @default(uuid())
+  teacherId       String        @map("teacher_id")
+  teacher         User          @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  year            Int
+  month           Int
+  totalMinutes    Int           @map("total_minutes")
+  baseAmount      Float         @default(0) @map("base_amount")
+  bonusAmount     Float         @default(0) @map("bonus_amount")
+  deductionAmount Float         @default(0) @map("deduction_amount")
+  totalAmount     Float         @map("total_amount")
+  paymentMethod   String?       @map("payment_method")
+  status          PayrollStatus @default(PENDING)
+  paidAt          DateTime?     @map("paid_at")
+  referenceNo     String?       @map("reference_no")
+  notes           String?
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
 
   @@unique([teacherId, year, month])
   @@index([teacherId])

@@ -246,6 +246,61 @@ router.post('/sessions', async (req, res, next) => {
   }
 });
 
+const updateSessionSchema = z.object({
+  batchId: z.string().uuid().optional().nullable(),
+  subject: z.string().trim().min(2).optional(),
+  topic: z.string().trim().optional(),
+  sessionDate: z.string().min(8).optional(),
+  startTime: z.string().regex(/^([01]?\d|2[0-3]):([0-5]\d)$/).optional(),
+  endTime: z.string().regex(/^([01]?\d|2[0-3]):([0-5]\d)$/).optional(),
+  hourlyRate: z.coerce.number().positive().optional(),
+  totalAmount: z.coerce.number().min(0).optional(),
+  status: z.enum(['SCHEDULED', 'COMPLETED', 'CANCELLED']).optional(),
+  notes: z.string().trim().optional(),
+});
+
+router.put('/sessions/:id', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+  try {
+    const existing = await prisma.teacherSession.findUnique({ where: { id: req.params.id } });
+    if (!existing) {
+      return res.status(404).json({ status: 404, title: 'Not Found', detail: 'Session not found' });
+    }
+    const data = updateSessionSchema.parse(req.body);
+    const startTime = data.startTime ?? existing.startTime;
+    const endTime = data.endTime ?? existing.endTime;
+    const durationMinutes = calculateDurationMinutes(startTime, endTime);
+    const hourlyRate = data.hourlyRate !== undefined ? Number(data.hourlyRate) : existing.hourlyRate;
+    const totalAmount =
+      data.totalAmount !== undefined
+        ? Math.round(Number(data.totalAmount) * 100) / 100
+        : calculateSessionPay(durationMinutes, hourlyRate);
+
+    const session = await prisma.teacherSession.update({
+      where: { id: existing.id },
+      data: {
+        batchId: data.batchId !== undefined ? data.batchId : existing.batchId,
+        subject: data.subject ? normalizeSubject(data.subject) : existing.subject,
+        topic: data.topic !== undefined ? data.topic : existing.topic,
+        sessionDate: data.sessionDate ? new Date(data.sessionDate) : existing.sessionDate,
+        startTime,
+        endTime,
+        durationMinutes,
+        hourlyRate,
+        totalAmount,
+        status: data.status ?? existing.status,
+        notes: data.notes !== undefined ? data.notes : existing.notes,
+      },
+      include: {
+        teacher: { select: { id: true, identifier: true, fullName: true } },
+        batch: { select: { id: true, name: true } },
+      },
+    });
+    res.json({ session });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.patch('/sessions/:id/status', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
   try {
     const { status } = z.object({ status: z.enum(['SCHEDULED', 'COMPLETED', 'CANCELLED']) }).parse(req.body);
@@ -303,8 +358,14 @@ router.get('/salary-summary', async (req, res, next) => {
     const summary = teachers.map((t) => {
       const totalMinutes = t.teacherSessions.reduce((s, x) => s + x.durationMinutes, 0);
       const totalHours = Math.round((totalMinutes / 60) * 100) / 100;
-      const totalSalary = Math.round(t.teacherSessions.reduce((s, x) => s + x.totalAmount, 0) * 100) / 100;
+      const baseAmount = Math.round(t.teacherSessions.reduce((s, x) => s + x.totalAmount, 0) * 100) / 100;
       const payment = t.salaryPayments[0] || null;
+      const bonusAmount = payment?.bonusAmount ?? 0;
+      const deductionAmount = payment?.deductionAmount ?? 0;
+      const totalSalary =
+        payment && payment.totalAmount !== undefined
+          ? payment.totalAmount
+          : Math.max(0, Math.round((baseAmount + bonusAmount - deductionAmount) * 100) / 100);
 
       return {
         teacherId: t.id,
@@ -315,10 +376,15 @@ router.get('/salary-summary', async (req, res, next) => {
         sessionCount: t.teacherSessions.length,
         totalMinutes,
         totalHours,
+        baseAmount,
+        bonusAmount,
+        deductionAmount,
         totalSalary,
+        paymentMethod: payment?.paymentMethod || 'Bank Transfer',
         paymentStatus: payment?.status || 'PENDING',
         paidAt: payment?.paidAt || null,
         referenceNo: payment?.referenceNo || null,
+        notes: payment?.notes || '',
       };
     });
 
@@ -335,6 +401,11 @@ const paySchema = z.object({
   teacherId: z.string().uuid(),
   year: z.coerce.number().int().min(2020).max(2040),
   month: z.coerce.number().int().min(1).max(12),
+  bonusAmount: z.coerce.number().min(0).default(0),
+  deductionAmount: z.coerce.number().min(0).default(0),
+  totalAmountOverride: z.coerce.number().min(0).optional(),
+  paymentMethod: z.string().trim().optional().default('Bank Transfer'),
+  status: z.enum(['PENDING', 'PAID']).default('PAID'),
   referenceNo: z.string().trim().optional().default(''),
   notes: z.string().trim().optional().default(''),
 });
@@ -354,15 +425,26 @@ router.post('/salary-summary/pay', requireRole('SUPER_ADMIN', 'ADMIN'), async (r
     });
 
     const totalMinutes = sessions.reduce((s, x) => s + x.durationMinutes, 0);
-    const totalAmount = Math.round(sessions.reduce((s, x) => s + x.totalAmount, 0) * 100) / 100;
+    const baseAmount = Math.round(sessions.reduce((s, x) => s + x.totalAmount, 0) * 100) / 100;
+    const computedNet = Math.max(0, Math.round((baseAmount + data.bonusAmount - data.deductionAmount) * 100) / 100);
+    const totalAmount =
+      data.totalAmountOverride !== undefined
+        ? Math.round(Number(data.totalAmountOverride) * 100) / 100
+        : computedNet;
+
+    const paidAt = data.status === 'PAID' ? new Date() : null;
 
     const payment = await prisma.monthlySalaryPayment.upsert({
       where: { teacherId_year_month: { teacherId: data.teacherId, year: data.year, month: data.month } },
       update: {
         totalMinutes,
+        baseAmount,
+        bonusAmount: data.bonusAmount,
+        deductionAmount: data.deductionAmount,
         totalAmount,
-        status: 'PAID',
-        paidAt: new Date(),
+        paymentMethod: data.paymentMethod || 'Bank Transfer',
+        status: data.status,
+        paidAt,
         referenceNo: data.referenceNo || null,
         notes: data.notes || null,
       },
@@ -371,9 +453,13 @@ router.post('/salary-summary/pay', requireRole('SUPER_ADMIN', 'ADMIN'), async (r
         year: data.year,
         month: data.month,
         totalMinutes,
+        baseAmount,
+        bonusAmount: data.bonusAmount,
+        deductionAmount: data.deductionAmount,
         totalAmount,
-        status: 'PAID',
-        paidAt: new Date(),
+        paymentMethod: data.paymentMethod || 'Bank Transfer',
+        status: data.status,
+        paidAt,
         referenceNo: data.referenceNo || null,
         notes: data.notes || null,
       },
