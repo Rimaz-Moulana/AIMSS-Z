@@ -168,6 +168,10 @@ const DEFAULT_APPEARANCE = {
   primaryColor: '#004d4d',
   secondaryColor: '#800000',
   accentColor: '#ffd700',
+  lightBgColor: '#f8f9fa',
+  lightTextColor: '#333333',
+  darkBgColor: '#1a1a1a',
+  darkTextColor: '#e0e0e0',
   defaultTheme: 'light',
   brandName: 'AIMSS@Z',
 };

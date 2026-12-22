@@ -615,6 +615,10 @@ const appearanceSchema = z.object({
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   secondaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#ffd700'),
+  lightBgColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#f8f9fa'),
+  lightTextColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#333333'),
+  darkBgColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#1a1a1a'),
+  darkTextColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#e0e0e0'),
   defaultTheme: z.enum(['light', 'dark']).default('light'),
   brandName: z.string().trim().min(1).default('AIMSS@Z'),
 });

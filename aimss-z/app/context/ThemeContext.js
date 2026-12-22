@@ -7,6 +7,10 @@ const DEFAULT_APPEARANCE = {
     primaryColor: '#004d4d',
     secondaryColor: '#800000',
     accentColor: '#ffd700',
+    lightBgColor: '#f8f9fa',
+    lightTextColor: '#333333',
+    darkBgColor: '#1a1a1a',
+    darkTextColor: '#e0e0e0',
     defaultTheme: 'light',
     brandName: 'AIMSS@Z',
 };
@@ -27,12 +31,19 @@ export const useTheme = () => {
     return context;
 };
 
-function applyCssPalette(app) {
+function applyCssPalette(app, currentTheme) {
     if (typeof document === 'undefined' || !app) return;
     const root = document.documentElement.style;
     if (app.primaryColor) root.setProperty('--primary-color', app.primaryColor);
     if (app.secondaryColor) root.setProperty('--secondary-color', app.secondaryColor);
     if (app.accentColor) root.setProperty('--accent-color', app.accentColor);
+    if (currentTheme === 'dark') {
+        if (app.darkBgColor) root.setProperty('--background-color', app.darkBgColor);
+        if (app.darkTextColor) root.setProperty('--text-color', app.darkTextColor);
+    } else {
+        if (app.lightBgColor) root.setProperty('--background-color', app.lightBgColor);
+        if (app.lightTextColor) root.setProperty('--text-color', app.lightTextColor);
+    }
 }
 
 export const ThemeProvider = ({ children }) => {
@@ -40,10 +51,11 @@ export const ThemeProvider = ({ children }) => {
     const [appearance, setAppearance] = useState(DEFAULT_APPEARANCE);
     const [mounted, setMounted] = useState(false);
 
-    const applyAppearance = useCallback((nextApp) => {
+    const applyAppearance = useCallback((nextApp, modeOverride) => {
         const merged = { ...DEFAULT_APPEARANCE, ...nextApp };
         setAppearance(merged);
-        applyCssPalette(merged);
+        const activeTheme = modeOverride || document.documentElement.getAttribute('data-theme') || 'light';
+        applyCssPalette(merged, activeTheme);
         localStorage.setItem('aimss_appearance', JSON.stringify(merged));
     }, []);
 
@@ -59,7 +71,7 @@ export const ThemeProvider = ({ children }) => {
             if (cachedApp) {
                 const parsed = JSON.parse(cachedApp);
                 setAppearance(parsed);
-                applyCssPalette(parsed);
+                applyCssPalette(parsed, initialTheme);
             }
         } catch {
             // ignore
@@ -68,11 +80,12 @@ export const ThemeProvider = ({ children }) => {
         apiGet('/api/public/appearance', { skipAuth: true })
             .then((res) => {
                 if (res?.appearance) {
-                    applyAppearance(res.appearance);
+                    const targetTheme = !savedTheme && res.appearance.defaultTheme ? res.appearance.defaultTheme : initialTheme;
                     if (!savedTheme && res.appearance.defaultTheme) {
-                        setTheme(res.appearance.defaultTheme);
-                        document.documentElement.setAttribute('data-theme', res.appearance.defaultTheme);
+                        setTheme(targetTheme);
+                        document.documentElement.setAttribute('data-theme', targetTheme);
                     }
+                    applyAppearance(res.appearance, targetTheme);
                 }
             })
             .catch(() => {
@@ -84,6 +97,7 @@ export const ThemeProvider = ({ children }) => {
         setTheme(newTheme);
         localStorage.setItem('theme', newTheme);
         document.documentElement.setAttribute('data-theme', newTheme);
+        applyCssPalette(appearance, newTheme);
     };
 
     const toggleTheme = () => {
