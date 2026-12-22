@@ -47,8 +47,15 @@ const Header = () => {
                     ))}
                     <Link
                         href={portalHref}
-                        className="btn btn-primary"
-                        style={{ padding: '0.45rem 1rem', fontSize: '0.9rem', borderRadius: '6px' }}
+                        className="btn"
+                        style={{
+                            padding: '0.5rem 1.1rem',
+                            fontSize: '0.88rem',
+                            borderRadius: '10px',
+                            background: 'var(--accent-color)',
+                            color: '#0f172a',
+                            fontWeight: 700,
+                        }}
                     >
                         {portalLabel}
                     </Link>

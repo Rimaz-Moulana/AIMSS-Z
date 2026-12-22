@@ -1,39 +1,47 @@
 :root {
   --primary-color: #004d4d;
-  /* Deep Teal */
   --secondary-color: #800000;
-  /* Maroon */
   --accent-color: #ffd700;
-  /* Gold */
-  --background-color: #f8f9fa;
-  /* Off-white */
-  --text-color: #333333;
-  /* Dark Gray */
+  --background-color: #f1f5f9;
+  --text-color: #0f172a;
   --white: #ffffff;
-  --gray-light: #e9ecef;
+  --gray-light: #e2e8f0;
 
-  --font-primary: 'Inter', sans-serif;
-  --font-heading: 'Roboto', sans-serif;
+  --surface: #ffffff;
+  --surface-elevated: #f8fafc;
+  --border-color: #e2e8f0;
+  --muted-color: #64748b;
+  --primary-soft: color-mix(in srgb, var(--primary-color) 12%, white);
+  --secondary-soft: color-mix(in srgb, var(--secondary-color) 12%, white);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.06);
+
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 [data-theme="dark"] {
-  --primary-color: #00a5a5;
-  /* Lighter Teal for dark mode */
-  --secondary-color: #cc3333;
-  /* Lighter Maroon */
-  --accent-color: #ffcc00;
-  /* Slightly muted Gold */
-  --background-color: #1a1a1a;
-  /* Dark background */
-  --text-color: #e0e0e0;
-  /* Light Gray text */
+  --primary-color: #0d9488;
+  --secondary-color: #dc2626;
+  --accent-color: #f59e0b;
+  --background-color: #0b1120;
+  --text-color: #f1f5f9;
   --white: #ffffff;
-  --gray-light: #2d2d2d;
-  /* Darker gray for dark mode */
+  --gray-light: #1e293b;
+
+  --surface: #111827;
+  --surface-elevated: #1e293b;
+  --border-color: #1e293b;
+  --muted-color: #94a3b8;
+  --primary-soft: color-mix(in srgb, var(--primary-color) 24%, #0f172a);
+  --secondary-soft: color-mix(in srgb, var(--secondary-color) 24%, #0f172a);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
 }
 
 html {
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 * {
@@ -50,6 +58,7 @@ body {
   background-color: var(--background-color);
   color: var(--text-color);
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -64,8 +73,16 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
   color: var(--primary-color);
+  letter-spacing: -0.015em;
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4 {
+  color: color-mix(in srgb, var(--primary-color) 45%, white);
 }
 
 button {
@@ -73,11 +90,21 @@ button {
   border: none;
   background: none;
   font-family: inherit;
+  transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 30%, transparent);
 }
 
 .container {
-  width: 90%;
-  max-width: 1200px;
+  width: 92%;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -92,16 +119,38 @@ button {
   }
 
   .container {
-    padding: 0 1.5rem;
+    padding: 0 1.25rem;
   }
 }
 
 .btn {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
-  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.35rem;
+  border-radius: 10px;
   font-weight: 600;
-  transition: all 0.3s ease;
+  font-size: 0.92rem;
+  line-height: 1.25;
+  cursor: pointer;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
+  transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -109,15 +158,17 @@ button {
   color: var(--white);
 }
 
-.btn-primary:hover {
-  background-color: #003333;
+.btn-primary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--primary-color) 85%, black);
 }
 
 .btn-secondary {
-  background-color: var(--secondary-color);
-  color: var(--white);
+  background-color: var(--surface);
+  color: var(--text-color);
+  border-color: var(--border-color);
 }
 
-.btn-secondary:hover {
-  background-color: #660000;
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-elevated);
+  border-color: var(--primary-color);
 }

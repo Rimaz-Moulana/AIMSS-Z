@@ -43,9 +43,10 @@
 }
 
 .navLink {
-    margin-left: 2rem;
     font-weight: 500;
-    transition: color 0.3s;
+    font-size: 0.94rem;
+    transition: color 0.2s ease;
+    white-space: nowrap;
 }
 
 .navLink:hover {
@@ -98,7 +99,9 @@
 
 @media (min-width: 768px) {
     .desktopNav {
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
     }
 
     .menuButton {
