@@ -8,6 +8,14 @@ export function getApiBase() {
   return API_BASE;
 }
 
+export function resolveAssetUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('/uploads/') && API_BASE) {
+    return `${API_BASE}${url}`;
+  }
+  return url;
+}
+
 export function getDeviceId() {
   if (typeof window === 'undefined') return 'ssr-device';
   let id = localStorage.getItem(DEVICE_KEY);

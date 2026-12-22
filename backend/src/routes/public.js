@@ -6,6 +6,31 @@ import { ALLOWED_STREAMS } from '../lib/streams.js';
 
 const router = Router();
 
+const DEFAULT_SITE_CONFIG = {
+  brandName: 'AIMSS@Z',
+  logo1Url: '/images/zahira.jpg',
+  logo2Url: '/images/aims.jpg',
+  navLinks: [
+    { name: 'Home', href: '/' },
+    { name: 'About Us', href: '/about' },
+    { name: 'Activities', href: '/activities' },
+    { name: 'Future Plans', href: '/future-plans' },
+    { name: 'Gallery', href: '/gallery' },
+    { name: 'Contact', href: '/contact' },
+  ],
+  welcomeTitle: 'Welcome to AIMSS@Z',
+  welcomeLead: 'The Association for Improvement of Mathematics and Science Streams at Zahira National School Hambantota.',
+  welcomeBody: 'Formed by a dedicated group of alumni, we strive to transform our school into a center of excellence for Advanced Level Physical and Biological Science streams.',
+  missionText: 'Transforming our school into a center for learning Advanced Level Physical Sciences and Biological sciences streams for Tamil medium students in Hambantota district.',
+  visionText: 'Development of the knowledge, skills and attitudes of the Tamil medium students who are studying in the A/L section and providing guidance to plan their future and creating a better society through educating them.',
+  footerDescription: 'Transforming Zahira National School into a center for excellence in Science education.',
+  footerAddress: 'Zahira National School, Hambantota, Sri Lanka',
+  footerEmail: 'zahirascienceunio@gmail.com',
+  footerPhone: '+94 772254522',
+  facebookUrl: 'https://www.facebook.com/share/187iZDm2rB/',
+  copyrightText: 'AIMSS@Z. All rights reserved.',
+};
+
 router.get('/cms', async (_req, res, next) => {
   try {
     const items = await prisma.cmsItem.findMany({
@@ -14,7 +39,13 @@ router.get('/cms', async (_req, res, next) => {
     });
 
     const grouped = {};
+    let siteConfig = { ...DEFAULT_SITE_CONFIG };
     for (const item of items) {
+      if (item.section === 'site_config' && item.meta && typeof item.meta === 'object') {
+        siteConfig = { ...siteConfig, ...item.meta };
+        continue;
+      }
+      if (item.section === 'appearance') continue;
       if (!grouped[item.section]) grouped[item.section] = [];
       grouped[item.section].push(item);
     }
@@ -33,7 +64,7 @@ router.get('/cms', async (_req, res, next) => {
       },
     });
 
-    res.json({ cms: grouped, freeMaterials });
+    res.json({ cms: grouped, siteConfig, freeMaterials });
   } catch (err) {
     next(err);
   }

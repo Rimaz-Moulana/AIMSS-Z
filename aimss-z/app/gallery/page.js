@@ -1,19 +1,33 @@
+"use client";
 import Section from '@/components/Section';
 import Image from 'next/image';
 import { events } from '@/data/mockData';
+import { useCms } from '@/app/context/CmsContext';
+import { resolveAssetUrl } from '@/utils/api';
 import styles from './page.module.css';
 
 export default function Gallery() {
+    const { cms } = useCms();
+    const displayEvents = cms.event?.length
+        ? cms.event.map((e) => ({
+            id: e.id,
+            title: e.title,
+            date: e.subtitle || '',
+            description: e.description || '',
+            image: resolveAssetUrl(e.imageUrl || '/images/school.jpg'),
+        }))
+        : events;
+
     return (
         <main>
             <Section className={styles.headerSection}>
-                <h1>Gallery & Events</h1>
+                <h1>Gallery &amp; Events</h1>
                 <p>Celebrating Our Achievements and Moments</p>
             </Section>
 
             <Section>
                 <div className={styles.galleryGrid}>
-                    {events.map((event) => (
+                    {displayEvents.map((event) => (
                         <div key={event.id} className={styles.eventCard}>
                             <div className={styles.eventImage}>
                                 <Image

@@ -5,12 +5,15 @@ import { FaBars, FaTimes, FaSun, FaMoon } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../app/context/ThemeContext';
 import { useAuth } from '../app/context/AuthContext';
+import { useCms } from '../app/context/CmsContext';
+import { resolveAssetUrl } from '@/utils/api';
 import styles from './Header.module.css';
 
 const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
     const { theme, toggleTheme } = useTheme();
     const { user } = useAuth();
+    const { siteConfig } = useCms();
 
     const toggleMenu = () => setIsOpen(!isOpen);
 
@@ -19,7 +22,7 @@ const Header = () => {
         : '/login';
     const portalLabel = user ? 'LMS Dashboard' : 'LMS Login';
 
-    const navLinks = [
+    const navLinks = siteConfig?.navLinks?.length ? siteConfig.navLinks : [
         { name: 'Home', href: '/' },
         { name: 'About Us', href: '/about' },
         { name: 'Activities', href: '/activities' },
@@ -32,9 +35,9 @@ const Header = () => {
         <header className={styles.header}>
             <div className={`container ${styles.navContainer}`}>
                 <Link href="/" className={styles.logoSection}>
-                    <img src="/images/zahira.jpg" alt="Zahira College Logo" className={styles.logoImage} />
-                    <img src="/images/aims.jpg" alt="AIMSS@Z Logo" className={styles.logoImage} />
-                    <span className={styles.logoText}>AIMSS@Z</span>
+                    <img src={resolveAssetUrl(siteConfig.logo1Url || '/images/zahira.jpg')} alt="School Logo" className={styles.logoImage} />
+                    <img src={resolveAssetUrl(siteConfig.logo2Url || '/images/aims.jpg')} alt="AIMSS@Z Logo" className={styles.logoImage} />
+                    <span className={styles.logoText}>{siteConfig.brandName || 'AIMSS@Z'}</span>
                 </Link>
                 <nav className={styles.desktopNav}>
                     {navLinks.map((link) => (

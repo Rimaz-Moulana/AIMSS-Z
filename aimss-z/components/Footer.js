@@ -1,46 +1,57 @@
+"use client";
 import Link from 'next/link';
-import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin } from 'react-icons/fa';
+import { FaFacebook } from 'react-icons/fa';
+import { useCms } from '@/app/context/CmsContext';
+import { resolveAssetUrl } from '@/utils/api';
 import styles from './Footer.module.css';
 
 const Footer = () => {
+    const { siteConfig } = useCms();
+    const links = siteConfig?.navLinks?.length ? siteConfig.navLinks.slice(0, 5) : [
+        { name: 'About Us', href: '/about' },
+        { name: 'Activities', href: '/activities' },
+        { name: 'Future Plans', href: '/future-plans' },
+        { name: 'Contact Us', href: '/contact' },
+    ];
+
     return (
         <footer className={styles.footer}>
             <div className={`container ${styles.footerContainer}`}>
                 <div className={styles.column}>
                     <div className={styles.footerLogoSection}>
-                        <img src="/images/zahira.jpg" alt="School logo" className={styles.footerLogoImg} />
-                        <img src="/images/aims.jpg" alt="AIMSS logo" className={styles.footerLogoImg} />
-                        <h3 className={styles.footerLogo}>AIMSS@Z</h3>
+                        <img src={resolveAssetUrl(siteConfig.logo1Url || '/images/zahira.jpg')} alt="School logo" className={styles.footerLogoImg} />
+                        <img src={resolveAssetUrl(siteConfig.logo2Url || '/images/aims.jpg')} alt="AIMSS logo" className={styles.footerLogoImg} />
+                        <h3 className={styles.footerLogo}>{siteConfig.brandName || 'AIMSS@Z'}</h3>
                     </div>
                     <p className={styles.description}>
-                        Transforming Zahira National School into a center for excellence in Science education.
+                        {siteConfig.footerDescription}
                     </p>
-                    <div className={styles.socialIcons}>
-                        <a href="https://www.facebook.com/share/187iZDm2rB/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FaFacebook /></a>
-                    </div>
+                    {siteConfig.facebookUrl && (
+                        <div className={styles.socialIcons}>
+                            <a href={siteConfig.facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><FaFacebook /></a>
+                        </div>
+                    )}
                 </div>
 
                 <div className={styles.column}>
                     <h4>Quick Links</h4>
                     <ul className={styles.linkList}>
-                        <li><Link href="/about">About Us</Link></li>
-                        <li><Link href="/activities">Activities</Link></li>
-                        <li><Link href="/future-plans">Future Plans</Link></li>
-                        <li><Link href="/contact">Contact Us</Link></li>
+                        {links.map((l) => (
+                            <li key={`${l.href}-${l.name}`}><Link href={l.href}>{l.name}</Link></li>
+                        ))}
                     </ul>
                 </div>
 
                 <div className={styles.column}>
                     <h4>Contact Us</h4>
-                    <p>Zahira National School</p>
-                    <p>Hambantota, Sri Lanka</p>
-                    <p>Email: <a href="mailto:zahirascienceunio@gmail.com">zahirascienceunio@gmail.com</a></p>
-                    <p>Phone: <a href="tel:+94772254522">+94 772254522</a></p>
+                    <p>{siteConfig.footerAddress}</p>
+                    <p>Email: <a href={`mailto:${siteConfig.footerEmail}`}>{siteConfig.footerEmail}</a></p>
+                    <p>Phone: <a href={`tel:${siteConfig.footerPhone}`}>{siteConfig.footerPhone}</a></p>
                 </div>
             </div>
 
             <div className={styles.copyright}>
-                <p>&copy; {new Date().getFullYear()} AIMSS@Z. All rights reserved.</p>
+                <p>&copy; {new Date().getFullYear()} {siteConfig.copyrightText || 'AIMSS@Z. All rights reserved.'}</p>
             </div>
         </footer>
     );

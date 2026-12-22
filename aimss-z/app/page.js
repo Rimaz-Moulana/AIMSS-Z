@@ -1,44 +1,100 @@
+"use client";
 import Hero from '@/components/Hero';
 import Section from '@/components/Section';
 import Card from '@/components/Card';
 import Stats from '@/components/Stats';
 import CommunitySection from '@/components/CommunitySection';
 import { sliderData, activities, stats } from '@/data/mockData';
+import { useCms } from '@/app/context/CmsContext';
+import { resolveAssetUrl } from '@/utils/api';
 import styles from './page.module.css';
 import Link from 'next/link';
 
+const DEFAULT_TESTIMONIALS = [
+  {
+    id: 't-1',
+    title: 'Mohamed Aadhil',
+    subtitle: 'A/L Physical Science Batch',
+    description: 'AIMSS@Z provided free seminars, past paper discussions, and online OMR exams that boosted my confidence for A/L Physics and Combined Maths.',
+    imageUrl: '/images/aims.jpg',
+  },
+  {
+    id: 't-2',
+    title: 'Fathima Nusra',
+    subtitle: 'A/L Biological Science Batch',
+    description: 'The dedicated teachers and structured study materials in Tamil medium helped me stay on track throughout the academic year.',
+    imageUrl: '/images/zahira.jpg',
+  },
+];
+
 export default function Home() {
+  const { cms, siteConfig } = useCms();
+
+  const heroSlides = cms.slider?.length
+    ? cms.slider.map((s) => ({
+        id: s.id,
+        image: resolveAssetUrl(s.imageUrl || '/images/school.jpg'),
+        title: s.title,
+        description: s.description || '',
+      }))
+    : sliderData;
+
+  const displayStats = cms.stat?.length
+    ? cms.stat.map((st) => ({
+        id: st.id,
+        label: st.title,
+        value: Number(String(st.subtitle || '0').replace(/[^0-9]/g, '')) || 0,
+        suffix: String(st.subtitle || '').replace(/[0-9]/g, '') || '+',
+      }))
+    : stats;
+
+  const displayActivities = cms.activity?.length
+    ? cms.activity.map((a) => ({
+        id: a.id,
+        title: a.title,
+        description: a.description || '',
+        icon: a.subtitle || 'FaChalkboardTeacher',
+      }))
+    : activities;
+
+  const testimonials = cms.testimonial?.length ? cms.testimonial : DEFAULT_TESTIMONIALS;
+  const announcements = cms.announcement || [];
+
   return (
     <main>
-      <Hero data={sliderData} />
+      {announcements.length > 0 && (
+        <div
+          style={{
+            background: 'var(--secondary-color)',
+            color: '#ffffff',
+            textAlign: 'center',
+            padding: '0.6rem 1rem',
+            fontSize: '0.9rem',
+            fontWeight: 600,
+          }}
+        >
+          📢 {announcements[0].title}
+          {announcements[0].description ? ` — ${announcements[0].description}` : ''}
+        </div>
+      )}
+
+      <Hero data={heroSlides} />
 
       <Section className={styles.missionSection}>
         <div className={styles.introContent}>
-          <h2>Welcome to AIMSS@Z</h2>
-          <p className="lead">
-            The Association for Improvement of Mathematics and Science Streams at Zahira National School Hambantota.
-          </p>
-          <p>
-            Formed by a dedicated group of alumni, we strive to transform our school into a center of excellence
-            for Advanced Level Physical and Biological Science streams.
-          </p>
+          <h2>{siteConfig.welcomeTitle}</h2>
+          <p className="lead">{siteConfig.welcomeLead}</p>
+          <p>{siteConfig.welcomeBody}</p>
         </div>
 
         <div className={styles.missionVisionGrid}>
           <div className={styles.mvBox}>
             <h3>Our Mission</h3>
-            <p>
-              Transforming our school into a center for learning Advanced Level Physical Sciences and
-              Biological sciences streams for Tamil medium students in Hambantota district.
-            </p>
+            <p>{siteConfig.missionText}</p>
           </div>
           <div className={styles.mvBox}>
             <h3>Our Vision</h3>
-            <p>
-              Development of the knowledge, skills and attitudes of the Tamil medium students who are
-              studying in the A/L section and providing guidance to plan their future and creating a
-              better society through educating them.
-            </p>
+            <p>{siteConfig.visionText}</p>
           </div>
         </div>
       </Section>
@@ -46,14 +102,14 @@ export default function Home() {
       <Section background="dark" className={styles.statsSection}>
         <div className="container">
           <h2 className={styles.sectionTitleWhite}>Our Impact</h2>
-          <Stats stats={stats} />
+          <Stats stats={displayStats} />
         </div>
       </Section>
 
       <Section>
         <h2 className={styles.sectionTitle}>What We Do</h2>
         <div className={styles.grid}>
-          {activities.slice(0, 3).map((activity) => (
+          {displayActivities.slice(0, 3).map((activity) => (
             <Card
               key={activity.id}
               title={activity.title}
@@ -66,6 +122,42 @@ export default function Home() {
           <Link href="/activities" className="btn btn-primary">
             View All Activities
           </Link>
+        </div>
+      </Section>
+
+      {/* Testimonials Section (Editable via Admin CMS) */}
+      <Section>
+        <h2 className={styles.sectionTitle}>Testimonials</h2>
+        <div className={styles.grid}>
+          {testimonials.map((t) => (
+            <div
+              key={t.id}
+              style={{
+                background: 'var(--white)',
+                color: 'var(--text-color)',
+                border: '1px solid var(--gray-light)',
+                borderRadius: '10px',
+                padding: '1.5rem',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.85rem',
+              }}
+            >
+              <p style={{ fontStyle: 'italic', lineHeight: 1.6 }}>&ldquo;{t.description}&rdquo;</p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: 'auto' }}>
+                <img
+                  src={resolveAssetUrl(t.imageUrl || '/images/aims.jpg')}
+                  alt={t.title}
+                  style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }}
+                />
+                <div>
+                  <strong style={{ display: 'block', color: 'var(--primary-color)' }}>{t.title}</strong>
+                  <span style={{ fontSize: '0.82rem', opacity: 0.75 }}>{t.subtitle}</span>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </Section>
 

@@ -4,7 +4,7 @@ import fs from 'fs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { uploadMaterialPdf, uploadExamPaperPdf } from '../middleware/upload.js';
+import { uploadMaterialPdf, uploadExamPaperPdf, uploadCmsImage } from '../middleware/upload.js';
 import { ALLOWED_STREAMS, normalizeSubject } from '../lib/streams.js';
 
 const router = Router();
@@ -553,11 +553,49 @@ const cmsSchema = z.object({
   isPublished: z.boolean().optional().default(true),
 });
 
+router.post('/cms/upload', uploadCmsImage.single('image'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ status: 400, title: 'Missing Image', detail: 'Image file is required' });
+  }
+  res.status(201).json({ imageUrl: `/uploads/cms/${req.file.filename}` });
+});
+
+router.put('/cms/site-config', async (req, res, next) => {
+  try {
+    const meta = req.body && typeof req.body === 'object' ? req.body : {};
+    const existing = await prisma.cmsItem.findFirst({ where: { section: 'site_config' } });
+    const item = existing
+      ? await prisma.cmsItem.update({
+          where: { id: existing.id },
+          data: { title: 'Site Configuration', meta },
+        })
+      : await prisma.cmsItem.create({
+          data: { section: 'site_config', title: 'Site Configuration', meta, isPublished: true },
+        });
+    res.json({ siteConfig: item.meta });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/cms', async (req, res, next) => {
   try {
     const data = cmsSchema.parse(req.body);
     const item = await prisma.cmsItem.create({ data });
     res.status(201).json({ item });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put('/cms/:id', async (req, res, next) => {
+  try {
+    const data = cmsSchema.parse(req.body);
+    const item = await prisma.cmsItem.update({
+      where: { id: req.params.id },
+      data,
+    });
+    res.json({ item });
   } catch (err) {
     next(err);
   }

@@ -1,3 +1,4 @@
+import path from 'path';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -10,6 +11,7 @@ import studentRoutes from './routes/student.js';
 import adminRoutes from './routes/admin.js';
 import teacherRoutes from './routes/teachers.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { UPLOAD_ROOT } from './middleware/upload.js';
 
 export function createApp() {
   const app = express();
@@ -55,6 +57,7 @@ export function createApp() {
     res.json({ status: 'ok', service: 'aimss-z-api', timestamp: new Date().toISOString() });
   });
 
+  app.use('/uploads/cms', express.static(path.join(UPLOAD_ROOT, 'cms')));
   app.use('/api/auth', authRoutes);
   app.use('/api/public', publicRoutes);
   app.use('/api/student', studentRoutes);

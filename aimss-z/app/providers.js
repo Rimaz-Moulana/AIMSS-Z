@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
+import { CmsProvider } from './context/CmsContext';
 
 export function Providers({ children }) {
     useEffect(() => {
@@ -14,7 +15,9 @@ export function Providers({ children }) {
 
     return (
         <ThemeProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <CmsProvider>
+                <AuthProvider>{children}</AuthProvider>
+            </CmsProvider>
         </ThemeProvider>
     );
 }
