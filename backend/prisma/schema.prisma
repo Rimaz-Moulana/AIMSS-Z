@@ -157,6 +157,7 @@ model StudyMaterial {
   batchId     String?  @map("batch_id")
   batch       Batch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
   subject     String
+  category    String   @default("NOTE")
   title       String
   description String?
   fileName    String   @map("file_name")

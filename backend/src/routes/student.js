@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.js';
 import { gradeExamAttempt, sanitizeExamForStudent } from '../lib/grading.js';
-import { getSubjectsForStream, isSubjectAllowedForStream } from '../lib/streams.js';
+import { ALL_SUBJECTS, getSubjectsForStream, isSubjectAllowedForStream, normalizeSubject } from '../lib/streams.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -152,11 +152,120 @@ router.post('/videos/:id/progress', async (req, res, next) => {
   }
 });
 
+router.get('/subjects', async (req, res, next) => {
+  try {
+    const stream = req.user.effectiveStream;
+    const subjectNames =
+      req.user.role === 'STUDENT' && stream ? getSubjectsForStream(stream) : ALL_SUBJECTS;
+
+    const materialWhere =
+      req.user.role === 'STUDENT'
+        ? { OR: [{ isPublic: true }, { batchId: null }, ...(req.user.batchId ? [{ batchId: req.user.batchId }] : [])] }
+        : {};
+    const videoWhere =
+      req.user.role === 'STUDENT'
+        ? { batchId: req.user.batchId || '__none__', isPublished: true }
+        : { isPublished: true };
+    const examWhere =
+      req.user.role === 'STUDENT'
+        ? { batchId: req.user.batchId || '__none__', isPublished: true }
+        : { isPublished: true };
+
+    const [materials, videos, exams] = await Promise.all([
+      prisma.studyMaterial.findMany({
+        where: materialWhere,
+        orderBy: { createdAt: 'desc' },
+        include: { batch: { select: { name: true } } },
+      }),
+      prisma.videoLesson.findMany({
+        where: videoWhere,
+        orderBy: [{ orderIndex: 'asc' }, { createdAt: 'desc' }],
+        include: { progress: { where: { userId: req.user.id } }, batch: { select: { name: true } } },
+      }),
+      prisma.exam.findMany({
+        where: examWhere,
+        orderBy: { opensAt: 'desc' },
+        include: { attempts: { where: { userId: req.user.id } }, batch: { select: { name: true } } },
+      }),
+    ]);
+
+    const subjects = subjectNames.map((subName) => {
+      const subMaterials = materials.filter((m) => normalizeSubject(m.subject) === subName);
+      const notes = subMaterials
+        .filter((m) => m.category !== 'PAPER')
+        .map((m) => ({
+          id: m.id,
+          title: m.title,
+          description: m.description,
+          category: m.category,
+          fileName: m.fileName,
+          fileSize: m.fileSize,
+          batchName: m.batch?.name || 'All Batches',
+          createdAt: m.createdAt,
+        }));
+
+      const paperMaterials = subMaterials
+        .filter((m) => m.category === 'PAPER')
+        .map((m) => ({
+          id: m.id,
+          kind: 'MATERIAL_PDF',
+          title: m.title,
+          description: m.description,
+          fileName: m.fileName,
+          fileSize: m.fileSize,
+          createdAt: m.createdAt,
+        }));
+
+      const examPapers = exams
+        .filter((e) => normalizeSubject(e.subject) === subName)
+        .map((e) => ({
+          id: e.id,
+          kind: 'EXAM_PAPER',
+          title: e.title,
+          description: e.description,
+          hasPaperPdf: Boolean(e.paperPath),
+          durationMinutes: e.durationMinutes,
+          totalQuestions: e.totalQuestions,
+          opensAt: e.opensAt,
+          closesAt: e.closesAt,
+          attemptStatus: e.attempts[0]?.status || null,
+        }));
+
+      const subVideos = videos
+        .filter((v) => normalizeSubject(v.subject) === subName)
+        .map((v) => ({
+          id: v.id,
+          title: v.title,
+          description: v.description,
+          youtubeUrl: v.youtubeUrl,
+          watchedSeconds: v.progress[0]?.watchedSeconds || 0,
+          completed: v.progress[0]?.completed || false,
+        }));
+
+      return {
+        subject: subName,
+        counts: {
+          notes: notes.length,
+          videos: subVideos.length,
+          papers: paperMaterials.length + examPapers.length,
+        },
+        notes,
+        videos: subVideos,
+        papers: [...paperMaterials, ...examPapers],
+      };
+    });
+
+    res.json({ stream, subjects });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/materials', async (req, res, next) => {
   try {
     const where =
       req.user.role === 'STUDENT'
-        ? { OR: [{ isPublic: true }, ...(req.user.batchId ? [{ batchId: req.user.batchId }] : [])] }
+        ? { OR: [{ isPublic: true }, { batchId: null }, ...(req.user.batchId ? [{ batchId: req.user.batchId }] : [])] }
         : {};
 
     const rawMaterials = await prisma.studyMaterial.findMany({
@@ -174,6 +283,7 @@ router.get('/materials', async (req, res, next) => {
       materials: materials.map((m) => ({
         id: m.id,
         subject: m.subject,
+        category: m.category,
         title: m.title,
         description: m.description,
         fileName: m.fileName,
@@ -197,6 +307,7 @@ router.get('/materials/:id/download', async (req, res, next) => {
     if (
       req.user.role === 'STUDENT' &&
       !material.isPublic &&
+      material.batchId !== null &&
       material.batchId !== req.user.batchId
     ) {
       return res.status(403).json({ status: 403, title: 'Forbidden', detail: 'Access denied' });

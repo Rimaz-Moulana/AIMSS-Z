@@ -8,6 +8,7 @@ export default function AdminMaterialsPage() {
   const [batches, setBatches] = useState([]);
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('Physics');
+  const [category, setCategory] = useState('NOTE');
   const [batchId, setBatchId] = useState('');
   const [isPublic, setIsPublic] = useState('false');
   const [file, setFile] = useState(null);
@@ -26,6 +27,7 @@ export default function AdminMaterialsPage() {
     const fd = new FormData();
     fd.append('title', title);
     fd.append('subject', subject);
+    fd.append('category', category);
     fd.append('batchId', batchId);
     fd.append('isPublic', isPublic);
     fd.append('file', file);
@@ -38,15 +40,15 @@ export default function AdminMaterialsPage() {
   return (
     <div>
       <div className={styles.pageHeader}>
-        <h1>Study Materials (PDF)</h1>
+        <h1>Study Materials &amp; Paper PDFs</h1>
       </div>
 
       <div className={styles.card}>
-        <h3>Upload Study Material</h3>
+        <h3>Upload Material (Maps Automatically to Student Stream Subjects)</h3>
         <form onSubmit={handleUpload} className={styles.formGrid} style={{ marginTop: '0.75rem' }}>
           <div className={styles.field}>
             <label>Title</label>
-            <input className={styles.input} value={title} onChange={(e) => setTitle(e.target.value)} required />
+            <input className={styles.input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Mechanics Unit 1 Notes" required />
           </div>
           <div className={styles.field}>
             <label>Subject</label>
@@ -58,9 +60,16 @@ export default function AdminMaterialsPage() {
             </select>
           </div>
           <div className={styles.field}>
+            <label>Category</label>
+            <select className={styles.select} value={category} onChange={(e) => setCategory(e.target.value)} required>
+              <option value="NOTE">Notes / Study Guide (PDF)</option>
+              <option value="PAPER">Paper PDF (Past / Model Paper)</option>
+            </select>
+          </div>
+          <div className={styles.field}>
             <label>Batch (Optional)</label>
             <select className={styles.select} value={batchId} onChange={(e) => setBatchId(e.target.value)}>
-              <option value="">All Batches</option>
+              <option value="">All Batches (Mapped by Stream Subject)</option>
               {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </div>
@@ -89,6 +98,7 @@ export default function AdminMaterialsPage() {
               <tr>
                 <th>Title</th>
                 <th>Subject</th>
+                <th>Category</th>
                 <th>Batch</th>
                 <th>Visibility</th>
                 <th>Action</th>
@@ -99,10 +109,15 @@ export default function AdminMaterialsPage() {
                 <tr key={m.id}>
                   <td><strong>{m.title}</strong></td>
                   <td>{m.subject}</td>
-                  <td>{m.batch?.name || 'All'}</td>
+                  <td>
+                    <span className={`${styles.badge} ${m.category === 'PAPER' ? styles.badgeWarn : styles.badgeInfo}`}>
+                      {m.category === 'PAPER' ? 'Paper PDF' : 'Notes PDF'}
+                    </span>
+                  </td>
+                  <td>{m.batch?.name || 'All Batches'}</td>
                   <td>
                     <span className={`${styles.badge} ${m.isPublic ? styles.badgeSuccess : styles.badgeInfo}`}>
-                      {m.isPublic ? 'Public' : 'Batch'}
+                      {m.isPublic ? 'Public' : 'Stream'}
                     </span>
                   </td>
                   <td>

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { uploadMaterialPdf, uploadExamPaperPdf } from '../middleware/upload.js';
-import { ALLOWED_STREAMS } from '../lib/streams.js';
+import { ALLOWED_STREAMS, normalizeSubject } from '../lib/streams.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('SUPER_ADMIN', 'ADMIN', 'TEACHER'));
@@ -226,7 +226,9 @@ const videoSchema = z.object({
 router.post('/videos', async (req, res, next) => {
   try {
     const data = videoSchema.parse(req.body);
-    const video = await prisma.videoLesson.create({ data });
+    const video = await prisma.videoLesson.create({
+      data: { ...data, subject: normalizeSubject(data.subject) },
+    });
     res.status(201).json({ video });
   } catch (err) {
     next(err);
@@ -263,6 +265,7 @@ router.post('/materials', uploadMaterialPdf.single('file'), async (req, res, nex
     const schema = z.object({
       title: z.string().trim().min(2),
       subject: z.string().trim().min(2),
+      category: z.enum(['NOTE', 'PAPER', 'OTHER']).optional().default('NOTE'),
       description: z.string().trim().optional().default(''),
       batchId: z.string().uuid().optional().or(z.literal('')),
       isPublic: z.enum(['true', 'false']).optional().default('false'),
@@ -272,7 +275,8 @@ router.post('/materials', uploadMaterialPdf.single('file'), async (req, res, nex
     const material = await prisma.studyMaterial.create({
       data: {
         title: body.title,
-        subject: body.subject,
+        subject: normalizeSubject(body.subject),
+        category: body.category,
         description: body.description,
         batchId: body.batchId || null,
         isPublic: body.isPublic === 'true',
@@ -343,7 +347,7 @@ router.post('/exams', uploadExamPaperPdf.single('paper'), async (req, res, next)
       data: {
         batchId: body.batchId,
         title: body.title,
-        subject: body.subject,
+        subject: normalizeSubject(body.subject),
         description: body.description,
         durationMinutes: body.durationMinutes,
         totalQuestions: rawKey.length,
