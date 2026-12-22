@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { FaUser, FaPhone, FaSchool, FaMapMarkerAlt } from 'react-icons/fa';
 import { FormInput, FormTextarea, FormSelect } from './FormFields';
 import { sendWhatsAppMessage, buildStudentMessage } from '@/utils/whatsapp';
+import { apiPost } from '@/utils/api';
 import styles from './Forms.module.css';
 
 const sriLankaPhone = /^(\+94|0)[0-9]{9}$/;
@@ -36,7 +37,12 @@ export default function StudentEnrollmentForm({ onClose }) {
         resolver: zodResolver(schema),
     });
 
-    const onSubmit = (data) => {
+    const onSubmit = async (data) => {
+        try {
+            await apiPost('/api/public/enroll', data, { skipAuth: true });
+        } catch (err) {
+            console.warn('Could not save enrollment to API:', err);
+        }
         sendWhatsAppMessage(buildStudentMessage(data));
         setTimeout(onClose, 500);
     };

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider } from './context/AuthContext';
 
 export function Providers({ children }) {
     useEffect(() => {
@@ -11,5 +12,9 @@ export function Providers({ children }) {
         }
     }, []);
 
-    return <ThemeProvider>{children}</ThemeProvider>;
+    return (
+        <ThemeProvider>
+            <AuthProvider>{children}</AuthProvider>
+        </ThemeProvider>
+    );
 }

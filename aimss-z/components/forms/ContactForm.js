@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { FaUser, FaPhone } from 'react-icons/fa';
 import { FormInput, FormTextarea } from './FormFields';
 import { sendWhatsAppMessage, buildContactMessage } from '@/utils/whatsapp';
+import { apiPost } from '@/utils/api';
 import styles from './Forms.module.css';
 
 const sriLankaPhone = /^(\+94|0)[0-9]{9}$/;
@@ -20,7 +21,21 @@ export default function ContactForm({ onClose }) {
         resolver: zodResolver(schema),
     });
 
-    const onSubmit = (data) => {
+    const onSubmit = async (data) => {
+        try {
+            await apiPost(
+                '/api/public/contact',
+                {
+                    name: data.name,
+                    phone: data.phone,
+                    subject: 'Website Contact Inquiry',
+                    message: data.message,
+                },
+                { skipAuth: true }
+            );
+        } catch (err) {
+            console.warn('Could not save contact submission to API:', err);
+        }
         sendWhatsAppMessage(buildContactMessage(data));
         setTimeout(onClose, 500);
     };

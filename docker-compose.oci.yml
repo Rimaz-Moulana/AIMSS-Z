@@ -1,0 +1,87 @@
+# =============================================================================
+# AIMSS-Z Backend Stack for Oracle Cloud (OCI) VPS (NO Frontend — Frontend is on Vercel)
+# Services: Caddy (HTTPS reverse proxy), Node.js API, PostgreSQL 16
+# =============================================================================
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: aimss_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN must be set in .env}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - aimss_internal
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: aimss_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - aimss_internal
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: aimss-z-api:latest
+    container_name: aimss_api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public"
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET must be set}
+      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_DAYS: ${JWT_REFRESH_EXPIRES_DAYS:-30}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS must include your Vercel URL}
+      UPLOAD_DIR: /app/uploads
+      MAX_DEVICES_PER_STUDENT: ${MAX_DEVICES_PER_STUDENT:-2}
+      ADMIN_IDENTIFIER: ${ADMIN_IDENTIFIER:-admin@aimssz.org}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD must be set}
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - aimss_internal
+
+networks:
+  aimss_internal:
+    driver: bridge
+
+volumes:
+  pgdata:
+  uploads_data:
+  caddy_data:
+  caddy_config:

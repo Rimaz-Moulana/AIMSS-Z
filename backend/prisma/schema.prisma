@@ -1,0 +1,267 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  AUTO_SUBMITTED
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  NEW
+  CONTACTED
+  RECEIVED
+  REPLIED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  identifier   String   @unique
+  email        String?  @unique
+  fullName     String   @map("full_name")
+  phone        String?
+  parentPhone  String?  @map("parent_phone")
+  passwordHash String   @map("password_hash")
+  role         Role     @default(STUDENT)
+  isActive     Boolean  @default(true) @map("is_active")
+  maxDevices   Int      @default(2) @map("max_devices")
+  batchId      String?  @map("batch_id")
+  batch        Batch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  devices       UserDevice[]
+  refreshTokens RefreshToken[]
+  videoProgress VideoProgress[]
+  examAttempts  ExamAttempt[]
+
+  @@index([batchId])
+  @@map("users")
+}
+
+model UserDevice {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId   String   @map("device_id")
+  deviceName String   @default("Web Browser") @map("device_name")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, deviceId])
+  @@index([userId])
+  @@map("user_devices")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  deviceId  String?   @map("device_id")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Batch {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  stream      String
+  year        Int
+  description String?
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  students  User[]
+  videos    VideoLesson[]
+  materials StudyMaterial[]
+  exams     Exam[]
+
+  @@map("batches")
+}
+
+model VideoLesson {
+  id          String   @id @default(uuid())
+  batchId     String   @map("batch_id")
+  batch       Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  subject     String
+  title       String
+  description String?
+  youtubeUrl  String   @map("youtube_url")
+  orderIndex  Int      @default(0) @map("order_index")
+  isPublished Boolean  @default(true) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  progress VideoProgress[]
+
+  @@index([batchId])
+  @@map("video_lessons")
+}
+
+model VideoProgress {
+  id             String      @id @default(uuid())
+  userId         String      @map("user_id")
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  videoId        String      @map("video_id")
+  video          VideoLesson @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  watchedSeconds Int         @default(0) @map("watched_seconds")
+  completed      Boolean     @default(false)
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  @@unique([userId, videoId])
+  @@index([userId])
+  @@index([videoId])
+  @@map("video_progress")
+}
+
+model StudyMaterial {
+  id          String   @id @default(uuid())
+  batchId     String?  @map("batch_id")
+  batch       Batch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  subject     String
+  title       String
+  description String?
+  fileName    String   @map("file_name")
+  filePath    String   @map("file_path")
+  fileSize    Int      @default(0) @map("file_size")
+  isPublic    Boolean  @default(false) @map("is_public")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([batchId])
+  @@map("study_materials")
+}
+
+model Exam {
+  id              String   @id @default(uuid())
+  batchId         String   @map("batch_id")
+  batch           Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  title           String
+  subject         String
+  description     String?
+  durationMinutes Int      @map("duration_minutes")
+  totalQuestions  Int      @map("total_questions")
+  marksPerCorrect Float    @default(1.0) @map("marks_per_correct")
+  negativeMarks   Float    @default(0.0) @map("negative_marks")
+  paperPath       String?  @map("paper_path")
+  answerKey       Json     @map("answer_key")
+  opensAt         DateTime @map("opens_at")
+  closesAt        DateTime @map("closes_at")
+  resultsReleased Boolean  @default(false) @map("results_released")
+  isPublished     Boolean  @default(false) @map("is_published")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  attempts ExamAttempt[]
+
+  @@index([batchId])
+  @@map("exams")
+}
+
+model ExamAttempt {
+  id              String        @id @default(uuid())
+  examId          String        @map("exam_id")
+  exam            Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  userId          String        @map("user_id")
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers         Json          @default("{}")
+  score           Float?
+  maxScore        Float?        @map("max_score")
+  correctCount    Int           @default(0) @map("correct_count")
+  wrongCount      Int           @default(0) @map("wrong_count")
+  unansweredCount Int           @default(0) @map("unanswered_count")
+  startedAt       DateTime      @default(now()) @map("started_at")
+  submittedAt     DateTime?     @map("submitted_at")
+  status          AttemptStatus @default(IN_PROGRESS)
+
+  @@unique([examId, userId])
+  @@index([examId])
+  @@index([userId])
+  @@map("exam_attempts")
+}
+
+model EnrollmentSubmission {
+  id               String           @id @default(uuid())
+  studentName      String           @map("student_name")
+  age              Int
+  gender           String
+  parentPhone      String           @map("parent_phone")
+  mathsResult      String           @map("maths_result")
+  scienceResult    String           @map("science_result")
+  englishResult    String           @map("english_result")
+  fatherOccupation String           @map("father_occupation")
+  stream           String
+  previousSchool   String           @map("previous_school")
+  address          String?
+  status           SubmissionStatus @default(PENDING)
+  approvedUserId   String?          @map("approved_user_id")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  @@map("enrollment_submissions")
+}
+
+model DonorSubmission {
+  id           String           @id @default(uuid())
+  name         String
+  phone        String
+  email        String?
+  organization String?
+  donationType String           @map("donation_type")
+  amount       String?
+  message      String?
+  status       SubmissionStatus @default(NEW)
+  createdAt    DateTime         @default(now()) @map("created_at")
+
+  @@map("donor_submissions")
+}
+
+model ContactSubmission {
+  id        String           @id @default(uuid())
+  name      String
+  phone     String?
+  email     String?
+  subject   String
+  message   String
+  status    SubmissionStatus @default(NEW)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@map("contact_submissions")
+}
+
+model CmsItem {
+  id          String   @id @default(uuid())
+  section     String
+  title       String
+  subtitle    String?
+  description String?
+  imageUrl    String?  @map("image_url")
+  meta        Json?
+  orderIndex  Int      @default(0) @map("order_index")
+  isPublished Boolean  @default(true) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([section])
+  @@map("cms_items")
+}

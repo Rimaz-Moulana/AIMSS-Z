@@ -4,13 +4,20 @@ import Link from 'next/link';
 import { FaBars, FaTimes, FaSun, FaMoon } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../app/context/ThemeContext';
+import { useAuth } from '../app/context/AuthContext';
 import styles from './Header.module.css';
 
 const Header = () => {
     const [isOpen, setIsOpen] = useState(false);
     const { theme, toggleTheme } = useTheme();
+    const { user } = useAuth();
 
     const toggleMenu = () => setIsOpen(!isOpen);
+
+    const portalHref = user
+        ? (['SUPER_ADMIN', 'ADMIN', 'TEACHER'].includes(user.role) ? '/admin/dashboard' : '/app/dashboard')
+        : '/login';
+    const portalLabel = user ? 'LMS Dashboard' : 'LMS Login';
 
     const navLinks = [
         { name: 'Home', href: '/' },
@@ -35,6 +42,13 @@ const Header = () => {
                             {link.name}
                         </Link>
                     ))}
+                    <Link
+                        href={portalHref}
+                        className="btn btn-primary"
+                        style={{ padding: '0.45rem 1rem', fontSize: '0.9rem', borderRadius: '6px' }}
+                    >
+                        {portalLabel}
+                    </Link>
                 </nav>
                 <button
                     onClick={toggleTheme}
@@ -66,6 +80,14 @@ const Header = () => {
                                 {link.name}
                             </Link>
                         ))}
+                        <Link
+                            href={portalHref}
+                            className={styles.mobileNavLink}
+                            style={{ fontWeight: 700, color: 'var(--primary-color)' }}
+                            onClick={toggleMenu}
+                        >
+                            {portalLabel}
+                        </Link>
                     </motion.nav>
                 )}
             </AnimatePresence>

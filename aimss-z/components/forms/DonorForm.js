@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { FaUser, FaBuilding, FaPhone, FaRupeeSign } from 'react-icons/fa';
 import { FormInput, FormTextarea, FormCheckbox } from './FormFields';
 import { sendWhatsAppMessage, buildDonorMessage } from '@/utils/whatsapp';
+import { apiPost } from '@/utils/api';
 import styles from './Forms.module.css';
 
 const sriLankaPhone = /^(\+94|0)[0-9]{9}$/;
@@ -26,7 +27,23 @@ export default function DonorForm({ onClose }) {
         defaultValues: { agree: false },
     });
 
-    const onSubmit = (data) => {
+    const onSubmit = async (data) => {
+        try {
+            await apiPost(
+                '/api/public/donate',
+                {
+                    name: data.fullName,
+                    phone: data.phone,
+                    organization: data.organization || '',
+                    donationType: 'Monthly Donor',
+                    amount: data.contribution,
+                    message: data.message || '',
+                },
+                { skipAuth: true }
+            );
+        } catch (err) {
+            console.warn('Could not save donor submission to API:', err);
+        }
         sendWhatsAppMessage(buildDonorMessage(data));
         setTimeout(onClose, 500);
     };
