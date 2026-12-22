@@ -50,7 +50,12 @@ export default function AdminMaterialsPage() {
           </div>
           <div className={styles.field}>
             <label>Subject</label>
-            <input className={styles.input} value={subject} onChange={(e) => setSubject(e.target.value)} required />
+            <select className={styles.select} value={subject} onChange={(e) => setSubject(e.target.value)} required>
+              <option value="Biology">Biology</option>
+              <option value="Combined Maths">Combined Maths</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+            </select>
           </div>
           <div className={styles.field}>
             <label>Batch (Optional)</label>

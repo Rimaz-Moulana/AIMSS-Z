@@ -23,7 +23,11 @@ export default function StudentDashboardPage() {
         <div>
           <h1 style={{ marginBottom: '0.25rem' }}>Welcome, {data.student.fullName}</h1>
           <p style={{ opacity: 0.8 }}>
-            Batch: <strong>{data.student.batch?.name || 'Not assigned yet'}</strong>
+            Stream: <strong>{data.student.stream || data.student.batch?.stream || 'Not assigned'}</strong>
+            {data.student.allowedSubjects?.length > 0 && (
+              <> ({data.student.allowedSubjects.join(', ')})</>
+            )}
+            {' '}• Batch: <strong>{data.student.batch?.name || 'Not assigned yet'}</strong>
           </p>
         </div>
         <Link href="/app/exams" className="btn btn-primary">

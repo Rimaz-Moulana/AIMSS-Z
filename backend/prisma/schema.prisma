@@ -30,6 +30,17 @@ enum SubmissionStatus {
   REPLIED
 }
 
+enum SessionStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum PayrollStatus {
+  PENDING
+  PAID
+}
+
 model User {
   id           String   @id @default(uuid())
   identifier   String   @unique
@@ -39,6 +50,7 @@ model User {
   parentPhone  String?  @map("parent_phone")
   passwordHash String   @map("password_hash")
   role         Role     @default(STUDENT)
+  stream       String?
   isActive     Boolean  @default(true) @map("is_active")
   maxDevices   Int      @default(2) @map("max_devices")
   batchId      String?  @map("batch_id")
@@ -46,10 +58,13 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  devices       UserDevice[]
-  refreshTokens RefreshToken[]
-  videoProgress VideoProgress[]
-  examAttempts  ExamAttempt[]
+  devices         UserDevice[]
+  refreshTokens   RefreshToken[]
+  videoProgress   VideoProgress[]
+  examAttempts    ExamAttempt[]
+  teacherSubjects TeacherSubject[]
+  teacherSessions TeacherSession[]
+  salaryPayments  MonthlySalaryPayment[]
 
   @@index([batchId])
   @@map("users")
@@ -93,10 +108,11 @@ model Batch {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  students  User[]
-  videos    VideoLesson[]
-  materials StudyMaterial[]
-  exams     Exam[]
+  students        User[]
+  videos          VideoLesson[]
+  materials       StudyMaterial[]
+  exams           Exam[]
+  teacherSessions TeacherSession[]
 
   @@map("batches")
 }
@@ -264,4 +280,61 @@ model CmsItem {
 
   @@index([section])
   @@map("cms_items")
+}
+
+model TeacherSubject {
+  id         String   @id @default(uuid())
+  teacherId  String   @map("teacher_id")
+  teacher    User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subject    String
+  hourlyRate Float    @map("hourly_rate")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([teacherId, subject])
+  @@index([teacherId])
+  @@map("teacher_subjects")
+}
+
+model TeacherSession {
+  id              String        @id @default(uuid())
+  teacherId       String        @map("teacher_id")
+  teacher         User          @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  batchId         String?       @map("batch_id")
+  batch           Batch?        @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  subject         String
+  topic           String?
+  sessionDate     DateTime      @map("session_date")
+  startTime       String        @map("start_time")
+  endTime         String        @map("end_time")
+  durationMinutes Int           @map("duration_minutes")
+  hourlyRate      Float         @map("hourly_rate")
+  totalAmount     Float         @map("total_amount")
+  status          SessionStatus @default(COMPLETED)
+  notes           String?
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  @@index([teacherId, sessionDate])
+  @@index([batchId])
+  @@map("teacher_sessions")
+}
+
+model MonthlySalaryPayment {
+  id           String        @id @default(uuid())
+  teacherId    String        @map("teacher_id")
+  teacher      User          @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  year         Int
+  month        Int
+  totalMinutes Int           @map("total_minutes")
+  totalAmount  Float         @map("total_amount")
+  status       PayrollStatus @default(PENDING)
+  paidAt       DateTime?     @map("paid_at")
+  referenceNo  String?       @map("reference_no")
+  notes        String?
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@unique([teacherId, year, month])
+  @@index([teacherId])
+  @@map("monthly_salary_payments")
 }

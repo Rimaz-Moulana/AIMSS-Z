@@ -12,8 +12,8 @@ const sriLankaPhone = /^(\+94|0)[0-9]{9}$/;
 const olGrades = ['A', 'B', 'C', 'S', 'W'].map(g => ({ value: g, label: g }));
 const genderOptions = [{ value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }];
 const streamOptions = [
-    { value: 'Physical Science', label: 'Physical Science' },
-    { value: 'Biological Science', label: 'Biological Science' },
+    { value: 'Physical Science', label: 'Physical Science (Combined Maths, Physics & Chemistry)' },
+    { value: 'Biological Science', label: 'Biological Science (Biology, Physics & Chemistry)' },
 ];
 
 const schema = z.object({

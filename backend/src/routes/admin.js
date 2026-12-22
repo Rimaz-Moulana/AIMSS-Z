@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { uploadMaterialPdf, uploadExamPaperPdf } from '../middleware/upload.js';
+import { ALLOWED_STREAMS } from '../lib/streams.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('SUPER_ADMIN', 'ADMIN', 'TEACHER'));
@@ -64,7 +65,7 @@ router.get('/batches', async (_req, res, next) => {
 
 const batchSchema = z.object({
   name: z.string().trim().min(2),
-  stream: z.string().trim().min(2),
+  stream: z.enum([ALLOWED_STREAMS[0], ALLOWED_STREAMS[1]]),
   year: z.coerce.number().int().min(2020).max(2040),
   description: z.string().trim().optional().default(''),
   isActive: z.boolean().optional().default(true),
@@ -102,10 +103,11 @@ router.get('/students', async (_req, res, next) => {
         fullName: true,
         phone: true,
         parentPhone: true,
+        stream: true,
         isActive: true,
         maxDevices: true,
         batchId: true,
-        batch: { select: { id: true, name: true } },
+        batch: { select: { id: true, name: true, stream: true } },
         devices: { select: { id: true, deviceName: true, lastSeenAt: true } },
         createdAt: true,
       },
@@ -122,6 +124,7 @@ const createStudentSchema = z.object({
   email: z.string().trim().email().optional().or(z.literal('')),
   phone: z.string().trim().optional().default(''),
   parentPhone: z.string().trim().optional().default(''),
+  stream: z.enum([ALLOWED_STREAMS[0], ALLOWED_STREAMS[1]]).optional(),
   batchId: z.string().uuid().optional().nullable(),
   password: z.string().min(6).default('Student@12345'),
   maxDevices: z.coerce.number().int().min(1).max(5).default(2),
@@ -130,6 +133,11 @@ const createStudentSchema = z.object({
 router.post('/students', async (req, res, next) => {
   try {
     const data = createStudentSchema.parse(req.body);
+    let effectiveStream = data.stream || null;
+    if (!effectiveStream && data.batchId) {
+      const batch = await prisma.batch.findUnique({ where: { id: data.batchId } });
+      effectiveStream = batch?.stream || null;
+    }
     const passwordHash = await bcrypt.hash(data.password, 10);
     const student = await prisma.user.create({
       data: {
@@ -138,6 +146,7 @@ router.post('/students', async (req, res, next) => {
         email: data.email || null,
         phone: data.phone || null,
         parentPhone: data.parentPhone || null,
+        stream: effectiveStream,
         batchId: data.batchId || null,
         maxDevices: data.maxDevices,
         passwordHash,
@@ -147,6 +156,7 @@ router.post('/students', async (req, res, next) => {
         id: true,
         identifier: true,
         fullName: true,
+        stream: true,
         batchId: true,
         isActive: true,
       },
@@ -481,11 +491,12 @@ router.post('/submissions/enrollments/:id/approve', async (req, res, next) => {
         identifier,
         fullName: sub.studentName,
         parentPhone: sub.parentPhone,
+        stream: sub.stream,
         batchId: batchId || null,
         passwordHash,
         role: 'STUDENT',
       },
-      select: { id: true, identifier: true, fullName: true },
+      select: { id: true, identifier: true, fullName: true, stream: true },
     });
 
     await prisma.enrollmentSubmission.update({

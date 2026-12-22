@@ -8,6 +8,7 @@ import authRoutes from './routes/auth.js';
 import publicRoutes from './routes/public.js';
 import studentRoutes from './routes/student.js';
 import adminRoutes from './routes/admin.js';
+import teacherRoutes from './routes/teachers.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -58,6 +59,7 @@ export function createApp() {
   app.use('/api/public', publicRoutes);
   app.use('/api/student', studentRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/teachers', teacherRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({

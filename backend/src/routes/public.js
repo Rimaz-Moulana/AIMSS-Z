@@ -2,6 +2,7 @@ import { Router } from 'express';
 import fs from 'fs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
+import { ALLOWED_STREAMS } from '../lib/streams.js';
 
 const router = Router();
 
@@ -74,7 +75,7 @@ const enrollSchema = z.object({
   scienceResult: z.string().trim().min(1),
   englishResult: z.string().trim().min(1),
   fatherOccupation: z.string().trim().min(2),
-  stream: z.string().trim().min(2),
+  stream: z.enum([ALLOWED_STREAMS[0], ALLOWED_STREAMS[1]]),
   previousSchool: z.string().trim().min(2),
   address: z.string().trim().optional().default(''),
 });

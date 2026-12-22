@@ -10,6 +10,7 @@ export default function AdminStudentsPage() {
     identifier: '',
     fullName: '',
     parentPhone: '',
+    stream: 'Physical Science',
     batchId: '',
     password: 'Student@12345',
   });
@@ -19,7 +20,7 @@ export default function AdminStudentsPage() {
     setStudents(s.students);
     setBatches(b.batches);
     if (!form.batchId && b.batches.length > 0) {
-      setForm((f) => ({ ...f, batchId: b.batches[0].id }));
+      setForm((f) => ({ ...f, batchId: b.batches[0].id, stream: b.batches[0].stream || 'Physical Science' }));
     }
   };
 
@@ -60,6 +61,13 @@ export default function AdminStudentsPage() {
             <input className={styles.input} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Student Full Name" required />
           </div>
           <div className={styles.field}>
+            <label>Stream</label>
+            <select className={styles.select} value={form.stream} onChange={(e) => setForm({ ...form, stream: e.target.value })} required>
+              <option value="Physical Science">Physical Science (Combined Maths, Physics, Chemistry)</option>
+              <option value="Biological Science">Biological Science (Biology, Physics, Chemistry)</option>
+            </select>
+          </div>
+          <div className={styles.field}>
             <label>Parent Phone</label>
             <input className={styles.input} value={form.parentPhone} onChange={(e) => setForm({ ...form, parentPhone: e.target.value })} placeholder="0712345678" />
           </div>
@@ -88,6 +96,7 @@ export default function AdminStudentsPage() {
               <tr>
                 <th>ID</th>
                 <th>Name</th>
+                <th>Stream</th>
                 <th>Batch</th>
                 <th>Parent Phone</th>
                 <th>Devices</th>
@@ -100,6 +109,7 @@ export default function AdminStudentsPage() {
                 <tr key={s.id}>
                   <td><strong>{s.identifier}</strong></td>
                   <td>{s.fullName}</td>
+                  <td><span className={`${styles.badge} ${styles.badgeInfo}`}>{s.stream || s.batch?.stream || '-'}</span></td>
                   <td>{s.batch?.name || '-'}</td>
                   <td>{s.parentPhone || '-'}</td>
                   <td>{s.devices?.length || 0} / {s.maxDevices}</td>

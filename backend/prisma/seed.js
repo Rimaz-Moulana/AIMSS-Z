@@ -47,7 +47,7 @@ async function main() {
   const studentHash = await bcrypt.hash('Student@12345', 10);
   await prisma.user.upsert({
     where: { identifier: 'AIMSS-2026-0001' },
-    update: {},
+    update: { stream: 'Physical Science' },
     create: {
       identifier: 'AIMSS-2026-0001',
       fullName: 'Mohamed Aadhil',
@@ -55,13 +55,14 @@ async function main() {
       parentPhone: '0712345678',
       passwordHash: studentHash,
       role: 'STUDENT',
+      stream: 'Physical Science',
       batchId: physBatch.id,
     },
   });
 
   await prisma.user.upsert({
     where: { identifier: 'AIMSS-2026-0002' },
-    update: {},
+    update: { stream: 'Biological Science' },
     create: {
       identifier: 'AIMSS-2026-0002',
       fullName: 'Fathima Nusra',
@@ -69,9 +70,66 @@ async function main() {
       parentPhone: '0718765432',
       passwordHash: studentHash,
       role: 'STUDENT',
+      stream: 'Biological Science',
       batchId: bioBatch.id,
     },
   });
+
+  const teacherHash = await bcrypt.hash('Teacher@12345', 10);
+  const demoTeacher = await prisma.user.upsert({
+    where: { identifier: 'TEACHER-01' },
+    update: {},
+    create: {
+      identifier: 'TEACHER-01',
+      email: 'teacher01@zahirascienceunion.org',
+      fullName: 'Mr. M.I.M. Inshaf',
+      phone: '0775551234',
+      passwordHash: teacherHash,
+      role: 'TEACHER',
+      maxDevices: 5,
+      teacherSubjects: {
+        create: [
+          { subject: 'Physics', hourlyRate: 2500 },
+          { subject: 'Combined Maths', hourlyRate: 2800 },
+        ],
+      },
+    },
+  });
+
+  const existingSessions = await prisma.teacherSession.count();
+  if (existingSessions === 0) {
+    const today = new Date();
+    await prisma.teacherSession.createMany({
+      data: [
+        {
+          teacherId: demoTeacher.id,
+          batchId: physBatch.id,
+          subject: 'Physics',
+          topic: 'Mechanics & Vectors',
+          sessionDate: today,
+          startTime: '08:30',
+          endTime: '11:00',
+          durationMinutes: 150,
+          hourlyRate: 2500,
+          totalAmount: 6250,
+          status: 'COMPLETED',
+        },
+        {
+          teacherId: demoTeacher.id,
+          batchId: physBatch.id,
+          subject: 'Combined Maths',
+          topic: 'Quadratic Functions',
+          sessionDate: today,
+          startTime: '14:00',
+          endTime: '16:00',
+          durationMinutes: 120,
+          hourlyRate: 2800,
+          totalAmount: 5600,
+          status: 'COMPLETED',
+        },
+      ],
+    });
+  }
 
   const existingVideos = await prisma.videoLesson.count();
   if (existingVideos === 0) {

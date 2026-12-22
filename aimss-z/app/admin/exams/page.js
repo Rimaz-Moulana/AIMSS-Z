@@ -95,7 +95,12 @@ export default function AdminExamsPage() {
           </div>
           <div className={styles.field}>
             <label>Subject</label>
-            <input className={styles.input} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} required />
+            <select className={styles.select} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} required>
+              <option value="Biology">Biology</option>
+              <option value="Combined Maths">Combined Maths</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+            </select>
           </div>
           <div className={styles.field}>
             <label>Duration (mins)</label>

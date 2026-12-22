@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.js';
 import { gradeExamAttempt, sanitizeExamForStudent } from '../lib/grading.js';
+import { getSubjectsForStream, isSubjectAllowedForStream } from '../lib/streams.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -16,10 +17,18 @@ router.get('/dashboard', async (req, res, next) => {
     });
 
     const batchId = user?.batchId;
-    const [videosCount, materialsCount, exams, attempts, completedVideos] = await Promise.all([
-      batchId ? prisma.videoLesson.count({ where: { batchId, isPublished: true } }) : 0,
-      prisma.studyMaterial.count({
+    const stream = user?.stream || user?.batch?.stream || null;
+    const allowedSubjects = getSubjectsForStream(stream);
+    const filterByStream = (items) =>
+      user?.role === 'STUDENT' && stream
+        ? items.filter((item) => isSubjectAllowedForStream(stream, item.subject))
+        : items;
+
+    const [allVideos, allMaterials, allExams, attempts, completedVideos] = await Promise.all([
+      batchId ? prisma.videoLesson.findMany({ where: { batchId, isPublished: true }, select: { id: true, subject: true } }) : [],
+      prisma.studyMaterial.findMany({
         where: { OR: [{ isPublic: true }, ...(batchId ? [{ batchId }] : [])] },
+        select: { id: true, subject: true },
       }),
       batchId
         ? prisma.exam.findMany({
@@ -34,6 +43,10 @@ router.get('/dashboard', async (req, res, next) => {
       }),
       prisma.videoProgress.count({ where: { userId: req.user.id, completed: true } }),
     ]);
+
+    const videosList = filterByStream(allVideos);
+    const materialsList = filterByStream(allMaterials);
+    const exams = filterByStream(allExams);
 
     const releasedAttempts = attempts
       .filter((a) => a.exam.resultsReleased && a.status !== 'IN_PROGRESS')
@@ -54,12 +67,14 @@ router.get('/dashboard', async (req, res, next) => {
         id: user.id,
         identifier: user.identifier,
         fullName: user.fullName,
+        stream,
+        allowedSubjects,
         batch: user.batch,
       },
       stats: {
-        videosCount,
+        videosCount: videosList.length,
         completedVideos,
-        materialsCount,
+        materialsCount: materialsList.length,
         examsCount: exams.length,
         releasedResultsCount: releasedAttempts.length,
       },
@@ -81,7 +96,7 @@ router.get('/videos', async (req, res, next) => {
         ? { batchId: req.user.batchId, isPublished: true }
         : { isPublished: true };
 
-    const videos = await prisma.videoLesson.findMany({
+    const rawVideos = await prisma.videoLesson.findMany({
       where,
       orderBy: [{ subject: 'asc' }, { orderIndex: 'asc' }, { createdAt: 'desc' }],
       include: {
@@ -89,6 +104,11 @@ router.get('/videos', async (req, res, next) => {
         batch: { select: { name: true } },
       },
     });
+
+    const videos =
+      req.user.role === 'STUDENT' && req.user.effectiveStream
+        ? rawVideos.filter((v) => isSubjectAllowedForStream(req.user.effectiveStream, v.subject))
+        : rawVideos;
 
     res.json({
       videos: videos.map((v) => ({
@@ -139,11 +159,16 @@ router.get('/materials', async (req, res, next) => {
         ? { OR: [{ isPublic: true }, ...(req.user.batchId ? [{ batchId: req.user.batchId }] : [])] }
         : {};
 
-    const materials = await prisma.studyMaterial.findMany({
+    const rawMaterials = await prisma.studyMaterial.findMany({
       where,
       orderBy: { createdAt: 'desc' },
       include: { batch: { select: { name: true } } },
     });
+
+    const materials =
+      req.user.role === 'STUDENT' && req.user.effectiveStream
+        ? rawMaterials.filter((m) => isSubjectAllowedForStream(req.user.effectiveStream, m.subject))
+        : rawMaterials;
 
     res.json({
       materials: materials.map((m) => ({
@@ -176,6 +201,13 @@ router.get('/materials/:id/download', async (req, res, next) => {
     ) {
       return res.status(403).json({ status: 403, title: 'Forbidden', detail: 'Access denied' });
     }
+    if (
+      req.user.role === 'STUDENT' &&
+      req.user.effectiveStream &&
+      !isSubjectAllowedForStream(req.user.effectiveStream, material.subject)
+    ) {
+      return res.status(403).json({ status: 403, title: 'Forbidden', detail: 'Subject not in your stream' });
+    }
     if (!fs.existsSync(material.filePath)) {
       return res.status(404).json({ status: 404, title: 'File Missing', detail: 'File not found on server' });
     }
@@ -192,7 +224,7 @@ router.get('/exams', async (req, res, next) => {
         ? { batchId: req.user.batchId || '__none__', isPublished: true }
         : { isPublished: true };
 
-    const exams = await prisma.exam.findMany({
+    const rawExams = await prisma.exam.findMany({
       where,
       orderBy: { opensAt: 'desc' },
       include: {
@@ -200,6 +232,11 @@ router.get('/exams', async (req, res, next) => {
         batch: { select: { name: true } },
       },
     });
+
+    const exams =
+      req.user.role === 'STUDENT' && req.user.effectiveStream
+        ? rawExams.filter((e) => isSubjectAllowedForStream(req.user.effectiveStream, e.subject))
+        : rawExams;
 
     const now = new Date();
     res.json({
@@ -236,6 +273,13 @@ router.post('/exams/:id/start', async (req, res, next) => {
     }
     if (req.user.role === 'STUDENT' && exam.batchId !== req.user.batchId) {
       return res.status(403).json({ status: 403, title: 'Forbidden', detail: 'Exam is not for your batch' });
+    }
+    if (
+      req.user.role === 'STUDENT' &&
+      req.user.effectiveStream &&
+      !isSubjectAllowedForStream(req.user.effectiveStream, exam.subject)
+    ) {
+      return res.status(403).json({ status: 403, title: 'Forbidden', detail: 'Exam subject is not in your stream' });
     }
 
     const now = new Date();

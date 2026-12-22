@@ -24,8 +24,10 @@ export async function requireAuth(req, res, next) {
         email: true,
         fullName: true,
         role: true,
+        stream: true,
         isActive: true,
         batchId: true,
+        batch: { select: { stream: true } },
         maxDevices: true,
       },
     });
@@ -39,7 +41,10 @@ export async function requireAuth(req, res, next) {
       });
     }
 
-    req.user = user;
+    req.user = {
+      ...user,
+      effectiveStream: user.stream || user.batch?.stream || null,
+    };
     next();
   } catch (err) {
     return res.status(401).json({

@@ -39,9 +39,8 @@ export default function AdminBatchesPage() {
           <div className={styles.field}>
             <label>Stream</label>
             <select className={styles.select} value={form.stream} onChange={(e) => setForm({ ...form, stream: e.target.value })}>
-              <option value="Physical Science">Physical Science</option>
-              <option value="Biological Science">Biological Science</option>
-              <option value="O/L Science">O/L Science</option>
+              <option value="Physical Science">Physical Science (Combined Maths, Physics, Chemistry)</option>
+              <option value="Biological Science">Biological Science (Biology, Physics, Chemistry)</option>
             </select>
           </div>
           <div className={styles.field}>
