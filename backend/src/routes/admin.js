@@ -572,4 +572,31 @@ router.delete('/cms/:id', async (req, res, next) => {
   }
 });
 
+const appearanceSchema = z.object({
+  presetName: z.string().trim().min(1).default('Custom'),
+  primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  secondaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#ffd700'),
+  defaultTheme: z.enum(['light', 'dark']).default('light'),
+  brandName: z.string().trim().min(1).default('AIMSS@Z'),
+});
+
+router.put('/appearance', async (req, res, next) => {
+  try {
+    const data = appearanceSchema.parse(req.body);
+    const existing = await prisma.cmsItem.findFirst({ where: { section: 'appearance' } });
+    const item = existing
+      ? await prisma.cmsItem.update({
+          where: { id: existing.id },
+          data: { title: data.presetName, meta: data },
+        })
+      : await prisma.cmsItem.create({
+          data: { section: 'appearance', title: data.presetName, meta: data, isPublished: true },
+        });
+    res.json({ appearance: item.meta });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

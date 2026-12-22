@@ -132,4 +132,28 @@ router.post('/contact', async (req, res, next) => {
   }
 });
 
+const DEFAULT_APPEARANCE = {
+  presetName: 'AIMSS@Z Classic',
+  primaryColor: '#004d4d',
+  secondaryColor: '#800000',
+  accentColor: '#ffd700',
+  defaultTheme: 'light',
+  brandName: 'AIMSS@Z',
+};
+
+router.get('/appearance', async (_req, res, next) => {
+  try {
+    const item = await prisma.cmsItem.findFirst({
+      where: { section: 'appearance' },
+      orderBy: { updatedAt: 'desc' },
+    });
+    const appearance = item?.meta && typeof item.meta === 'object'
+      ? { ...DEFAULT_APPEARANCE, ...item.meta }
+      : DEFAULT_APPEARANCE;
+    res.json({ appearance });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

@@ -12,6 +12,7 @@ import {
   FaClipboardCheck,
   FaInbox,
   FaGlobe,
+  FaPalette,
   FaSignOutAlt,
 } from 'react-icons/fa';
 import { useAuth } from '@/app/context/AuthContext';
@@ -45,6 +46,7 @@ export default function AdminLayout({ children }) {
     { href: '/admin/exams', label: 'Exams & Analytics', icon: <FaClipboardCheck /> },
     { href: '/admin/submissions', label: 'Submissions', icon: <FaInbox /> },
     { href: '/admin/cms', label: 'Website CMS', icon: <FaGlobe /> },
+    { href: '/admin/settings', label: 'Appearance', icon: <FaPalette /> },
   ];
 
   const handleLogout = async () => {
