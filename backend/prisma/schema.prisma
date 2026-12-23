@@ -307,6 +307,7 @@ model TeacherSession {
   sessionDate     DateTime      @map("session_date")
   startTime       String        @map("start_time")
   endTime         String        @map("end_time")
+  intervalMinutes Int           @default(0) @map("interval_minutes")
   durationMinutes Int           @map("duration_minutes")
   hourlyRate      Float         @map("hourly_rate")
   totalAmount     Float         @map("total_amount")

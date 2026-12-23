@@ -47,9 +47,9 @@ export function isSubjectAllowedForStream(stream, subject) {
 }
 
 /**
- * Calculates duration in minutes between HH:MM startTime and HH:MM endTime.
+ * Calculates net duration in minutes between HH:MM startTime and HH:MM endTime minus intervalMinutes.
  */
-export function calculateDurationMinutes(startTime, endTime) {
+export function calculateDurationMinutes(startTime, endTime, intervalMinutes = 0) {
   const parse = (t) => {
     const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(t || '').trim());
     if (!match) return null;
@@ -57,10 +57,15 @@ export function calculateDurationMinutes(startTime, endTime) {
   };
   const start = parse(startTime);
   const end = parse(endTime);
+  const interval = Math.max(0, Number(intervalMinutes || 0));
   if (start === null || end === null || end <= start) {
     throw new Error('End time must be after start time (HH:MM format)');
   }
-  return end - start;
+  const net = end - start - interval;
+  if (net <= 0) {
+    throw new Error('Net duration after interval must be greater than 0 minutes');
+  }
+  return net;
 }
 
 /**

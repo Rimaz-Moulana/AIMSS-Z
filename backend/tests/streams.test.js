@@ -19,10 +19,15 @@ test('Stream subjects are strictly enforced for Biological and Physical Science'
   assert.equal(isSubjectAllowedForStream('Physical Science', 'Biology'), false);
 });
 
-test('calculateDurationMinutes and calculateSessionPay compute hourly wages accurately', () => {
+test('calculateDurationMinutes and calculateSessionPay compute hourly wages accurately with interval', () => {
   const mins = calculateDurationMinutes('08:30', '11:00');
   assert.equal(mins, 150);
   assert.equal(calculateSessionPay(mins, 2500), 6250);
 
+  const netWithBreak = calculateDurationMinutes('08:30', '11:00', 30);
+  assert.equal(netWithBreak, 120);
+  assert.equal(calculateSessionPay(netWithBreak, 2500), 5000);
+
   assert.throws(() => calculateDurationMinutes('14:00', '13:00'));
+  assert.throws(() => calculateDurationMinutes('08:30', '09:00', 30));
 });

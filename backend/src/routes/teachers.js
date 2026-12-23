@@ -190,6 +190,7 @@ const createSessionSchema = z.object({
   sessionDate: z.string().min(8),
   startTime: z.string().regex(/^([01]?\d|2[0-3]):([0-5]\d)$/, 'Use HH:MM 24h format'),
   endTime: z.string().regex(/^([01]?\d|2[0-3]):([0-5]\d)$/, 'Use HH:MM 24h format'),
+  intervalMinutes: z.coerce.number().int().min(0).max(180).default(0),
   hourlyRate: z.coerce.number().positive().optional(),
   status: z.enum(['SCHEDULED', 'COMPLETED', 'CANCELLED']).default('COMPLETED'),
   notes: z.string().trim().optional().default(''),
@@ -201,7 +202,7 @@ router.post('/sessions', async (req, res, next) => {
     const targetTeacherId = isAdmin(req) && data.teacherId ? data.teacherId : req.user.id;
     const subject = normalizeSubject(data.subject);
 
-    const durationMinutes = calculateDurationMinutes(data.startTime, data.endTime);
+    const durationMinutes = calculateDurationMinutes(data.startTime, data.endTime, data.intervalMinutes);
 
     const assignedSubject = await prisma.teacherSubject.findUnique({
       where: { teacherId_subject: { teacherId: targetTeacherId, subject } },
@@ -228,6 +229,7 @@ router.post('/sessions', async (req, res, next) => {
         sessionDate: new Date(data.sessionDate),
         startTime: data.startTime,
         endTime: data.endTime,
+        intervalMinutes: data.intervalMinutes,
         durationMinutes,
         hourlyRate,
         totalAmount,
@@ -253,6 +255,7 @@ const updateSessionSchema = z.object({
   sessionDate: z.string().min(8).optional(),
   startTime: z.string().regex(/^([01]?\d|2[0-3]):([0-5]\d)$/).optional(),
   endTime: z.string().regex(/^([01]?\d|2[0-3]):([0-5]\d)$/).optional(),
+  intervalMinutes: z.coerce.number().int().min(0).max(180).optional(),
   hourlyRate: z.coerce.number().positive().optional(),
   totalAmount: z.coerce.number().min(0).optional(),
   status: z.enum(['SCHEDULED', 'COMPLETED', 'CANCELLED']).optional(),
@@ -268,7 +271,8 @@ router.put('/sessions/:id', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res
     const data = updateSessionSchema.parse(req.body);
     const startTime = data.startTime ?? existing.startTime;
     const endTime = data.endTime ?? existing.endTime;
-    const durationMinutes = calculateDurationMinutes(startTime, endTime);
+    const intervalMinutes = data.intervalMinutes ?? existing.intervalMinutes ?? 0;
+    const durationMinutes = calculateDurationMinutes(startTime, endTime, intervalMinutes);
     const hourlyRate = data.hourlyRate !== undefined ? Number(data.hourlyRate) : existing.hourlyRate;
     const totalAmount =
       data.totalAmount !== undefined
@@ -284,6 +288,7 @@ router.put('/sessions/:id', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res
         sessionDate: data.sessionDate ? new Date(data.sessionDate) : existing.sessionDate,
         startTime,
         endTime,
+        intervalMinutes,
         durationMinutes,
         hourlyRate,
         totalAmount,
@@ -466,6 +471,117 @@ router.post('/salary-summary/pay', requireRole('SUPER_ADMIN', 'ADMIN'), async (r
     });
 
     res.json({ payment });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── Two-Table Official Monthly Payment Sheet (Excel-Editable by Super Admin) ─
+router.get('/payment-sheet', async (req, res, next) => {
+  try {
+    const now = new Date();
+    const year = req.query.year ? Number(req.query.year) : now.getUTCFullYear();
+    const month = req.query.month ? Number(req.query.month) : now.getUTCMonth() + 1;
+    const key = `${year}-${String(month).padStart(2, '0')}`;
+
+    const existing = await prisma.cmsItem.findFirst({
+      where: { section: 'payment_sheet', title: key },
+    });
+
+    if (existing?.meta && typeof existing.meta === 'object') {
+      return res.json({ year, month, sheet: existing.meta });
+    }
+
+    // Build initial sheet from TeacherSessions grouped by Teacher + Subject + Batch Year
+    const startDate = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0));
+    const endDate = new Date(Date.UTC(year, month, 1, 0, 0, 0));
+    const batchYears = [year - 1, year, year + 1, year + 2].map(String);
+
+    const teachers = await prisma.user.findMany({
+      where: { role: 'TEACHER' },
+      orderBy: { fullName: 'asc' },
+      include: {
+        teacherSubjects: true,
+        teacherSessions: {
+          where: { status: 'COMPLETED', sessionDate: { gte: startDate, lt: endDate } },
+          include: { batch: { select: { year: true } } },
+        },
+      },
+    });
+
+    const rows = [];
+    for (const t of teachers) {
+      const subjects = t.teacherSubjects.length
+        ? t.teacherSubjects
+        : [{ subject: 'Physics', hourlyRate: 0 }];
+      for (const ts of subjects) {
+        const matching = t.teacherSessions.filter((s) => s.subject === ts.subject);
+        const batches = {};
+        let totalHours = 0;
+        let amount = 0;
+        for (const yr of batchYears) batches[yr] = 0;
+        for (const s of matching) {
+          const hrs = Math.round((s.durationMinutes / 60) * 100) / 100;
+          const yrKey = String(s.batch?.year || year);
+          if (batches[yrKey] === undefined) batches[yrKey] = 0;
+          batches[yrKey] = Math.round((batches[yrKey] + hrs) * 100) / 100;
+          totalHours = Math.round((totalHours + hrs) * 100) / 100;
+          amount = Math.round((amount + s.totalAmount) * 100) / 100;
+        }
+        rows.push({
+          id: `${t.id}-${ts.subject}`,
+          teacherName: t.fullName,
+          subject: ts.subject,
+          batches,
+          totalHours,
+          hourlyRate: ts.hourlyRate,
+          amount,
+          certifiedBy: '',
+          approvedBy: '',
+          receivedBy: '',
+        });
+      }
+    }
+
+    const sheet = {
+      title: `Hambantota Zahira College A/L Science Stream — Private Teacher's Monthly Payment Details`,
+      batchYears,
+      unionContribution: 0,
+      note: '',
+      table1Rows: rows,
+      table2Rows: JSON.parse(JSON.stringify(rows)),
+    };
+
+    res.json({ year, month, sheet });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put('/payment-sheet', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+  try {
+    const year = Number(req.body?.year);
+    const month = Number(req.body?.month);
+    const sheet = req.body?.sheet;
+    if (!year || !month || !sheet) {
+      return res.status(400).json({ status: 400, title: 'Invalid Sheet', detail: 'year, month, and sheet are required' });
+    }
+    const key = `${year}-${String(month).padStart(2, '0')}`;
+    const existing = await prisma.cmsItem.findFirst({
+      where: { section: 'payment_sheet', title: key },
+    });
+
+    if (existing) {
+      await prisma.cmsItem.update({
+        where: { id: existing.id },
+        data: { meta: sheet },
+      });
+    } else {
+      await prisma.cmsItem.create({
+        data: { section: 'payment_sheet', title: key, meta: sheet, isPublished: false },
+      });
+    }
+    res.json({ ok: true, sheet });
   } catch (err) {
     next(err);
   }
