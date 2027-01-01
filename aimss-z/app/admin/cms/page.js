@@ -203,7 +203,19 @@ export default function AdminCmsPage() {
           </div>
 
           <div className={styles.card}>
-            <h3>Published CMS Items ({items.length})</h3>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
+              <h3 style={{ margin: 0 }}>Published CMS Items ({items.length})</h3>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setEditingId(null);
+                  setForm({ section: 'testimonial', title: '', subtitle: '', description: '', imageUrl: '/images/testimonials/student-1.jpg', orderIndex: items.filter((i) => i.section === 'testimonial').length + 1 });
+                }}
+              >
+                + Quick Add Student Testimonial
+              </button>
+            </div>
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
@@ -221,7 +233,16 @@ export default function AdminCmsPage() {
                     <tr key={it.id}>
                       <td>
                         {it.imageUrl ? (
-                          <img src={resolveAssetUrl(it.imageUrl)} alt={it.title} style={{ width: 48, height: 36, objectFit: 'cover', borderRadius: 4 }} />
+                          <img
+                            src={resolveAssetUrl(it.imageUrl)}
+                            alt={it.title}
+                            style={{
+                              width: it.section === 'testimonial' ? 42 : 48,
+                              height: it.section === 'testimonial' ? 42 : 36,
+                              objectFit: 'cover',
+                              borderRadius: it.section === 'testimonial' ? '50%' : 4,
+                            }}
+                          />
                         ) : '-'}
                       </td>
                       <td><span className={`${styles.badge} ${styles.badgeInfo}`}>{it.section}</span></td>

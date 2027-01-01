@@ -177,7 +177,51 @@ async function main() {
     });
   }
 
-  console.log('Seed completed: Admin, 2 Batches, 2 Demo Students, Video Lessons, CMS announcement.');
+  const existingTestimonials = await prisma.cmsItem.count({ where: { section: 'testimonial' } });
+  if (existingTestimonials === 0) {
+    await prisma.cmsItem.createMany({
+      data: [
+        {
+          section: 'testimonial',
+          title: 'Mohamed Aadhil',
+          subtitle: '2025 A/L Physical Science • Engineering Entrant',
+          description: 'AIMSS@Z provided free seminars, past paper discussions, and online OMR exams that boosted my confidence for A/L Physics and Combined Maths.',
+          imageUrl: '/images/testimonials/student-1.jpg',
+          orderIndex: 1,
+          isPublished: true,
+        },
+        {
+          section: 'testimonial',
+          title: 'Fathima Nusra',
+          subtitle: '2025 A/L Biological Science • Medical Entrant',
+          description: 'The dedicated teachers and structured study materials in Tamil medium helped me stay on track throughout the academic year.',
+          imageUrl: '/images/testimonials/student-2.jpg',
+          orderIndex: 2,
+          isPublished: true,
+        },
+        {
+          section: 'testimonial',
+          title: 'Ahamed Rifkan',
+          subtitle: '2026 A/L Physical Science Batch',
+          description: 'Having Physics, Chemistry, and Combined Maths notes plus recorded video lessons in one portal made daily revision effortless.',
+          imageUrl: '/images/testimonials/student-3.jpg',
+          orderIndex: 3,
+          isPublished: true,
+        },
+        {
+          section: 'testimonial',
+          title: 'Zainab Farhan',
+          subtitle: '2026 A/L Biological Science Batch',
+          description: 'Timed practice exams and instant analytics showed me exactly which Biology and Chemistry topics needed extra focus.',
+          imageUrl: '/images/testimonials/student-4.jpg',
+          orderIndex: 4,
+          isPublished: true,
+        },
+      ],
+    });
+  }
+
+  console.log('Seed completed: Admin, 2 Batches, 2 Demo Students, Video Lessons, CMS announcement & 4 Testimonials.');
 }
 
 main()

@@ -14,16 +14,30 @@ const DEFAULT_TESTIMONIALS = [
   {
     id: 't-1',
     title: 'Mohamed Aadhil',
-    subtitle: 'A/L Physical Science Batch',
+    subtitle: '2025 A/L Physical Science • Engineering Entrant',
     description: 'AIMSS@Z provided free seminars, past paper discussions, and online OMR exams that boosted my confidence for A/L Physics and Combined Maths.',
-    imageUrl: '/images/aims.jpg',
+    imageUrl: '/images/testimonials/student-1.jpg',
   },
   {
     id: 't-2',
     title: 'Fathima Nusra',
-    subtitle: 'A/L Biological Science Batch',
+    subtitle: '2025 A/L Biological Science • Medical Entrant',
     description: 'The dedicated teachers and structured study materials in Tamil medium helped me stay on track throughout the academic year.',
-    imageUrl: '/images/zahira.jpg',
+    imageUrl: '/images/testimonials/student-2.jpg',
+  },
+  {
+    id: 't-3',
+    title: 'Ahamed Rifkan',
+    subtitle: '2026 A/L Physical Science Batch',
+    description: 'Having Physics, Chemistry, and Combined Maths notes plus recorded video lessons in one portal made daily revision effortless.',
+    imageUrl: '/images/testimonials/student-3.jpg',
+  },
+  {
+    id: 't-4',
+    title: 'Zainab Farhan',
+    subtitle: '2026 A/L Biological Science Batch',
+    description: 'Timed practice exams and instant analytics showed me exactly which Biology and Chemistry topics needed extra focus.',
+    imageUrl: '/images/testimonials/student-4.jpg',
   },
 ];
 
@@ -127,33 +141,40 @@ export default function Home() {
 
       {/* Testimonials Section (Editable via Admin CMS) */}
       <Section>
-        <h2 className={styles.sectionTitle}>Testimonials</h2>
+        <h2 className={styles.sectionTitle}>Student Testimonials</h2>
         <div className={styles.grid}>
           {testimonials.map((t) => (
             <div
               key={t.id}
               style={{
-                background: 'var(--white)',
+                background: 'var(--surface)',
                 color: 'var(--text-color)',
-                border: '1px solid var(--gray-light)',
-                borderRadius: '10px',
+                border: '1px solid var(--border-color)',
+                borderRadius: '14px',
                 padding: '1.5rem',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+                boxShadow: 'var(--shadow-md)',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '0.85rem',
+                gap: '0.9rem',
               }}
             >
-              <p style={{ fontStyle: 'italic', lineHeight: 1.6 }}>&ldquo;{t.description}&rdquo;</p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: 'auto' }}>
+              <p style={{ fontStyle: 'italic', lineHeight: 1.65 }}>&ldquo;{t.description}&rdquo;</p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginTop: 'auto' }}>
                 <img
-                  src={resolveAssetUrl(t.imageUrl || '/images/aims.jpg')}
+                  src={resolveAssetUrl(t.imageUrl || '/images/testimonials/student-1.jpg')}
                   alt={t.title}
-                  style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }}
+                  style={{
+                    width: 54,
+                    height: 54,
+                    borderRadius: '50%',
+                    objectFit: 'cover',
+                    border: '2px solid var(--primary-color)',
+                    flexShrink: 0,
+                  }}
                 />
                 <div>
-                  <strong style={{ display: 'block', color: 'var(--primary-color)' }}>{t.title}</strong>
-                  <span style={{ fontSize: '0.82rem', opacity: 0.75 }}>{t.subtitle}</span>
+                  <strong style={{ display: 'block', color: 'var(--primary-color)', fontSize: '0.98rem' }}>{t.title}</strong>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--muted-color)' }}>{t.subtitle}</span>
                 </div>
               </div>
             </div>
