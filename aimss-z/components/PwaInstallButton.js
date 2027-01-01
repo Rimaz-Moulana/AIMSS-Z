@@ -70,19 +70,32 @@ export default function PwaInstallButton({ mobile = false, onAfterClick }) {
     };
     checkInstalled();
 
+    if (window.__pwaInstallPrompt) {
+      setDeferredPrompt(window.__pwaInstallPrompt);
+    }
+
+    const onPromptReady = () => {
+      if (window.__pwaInstallPrompt) {
+        setDeferredPrompt(window.__pwaInstallPrompt);
+      }
+    };
     const onBeforeInstall = (e) => {
       e.preventDefault();
+      window.__pwaInstallPrompt = e;
       setDeferredPrompt(e);
     };
     const onAppInstalled = () => {
+      window.__pwaInstallPrompt = null;
       setDeferredPrompt(null);
       setIsInstalled(true);
       setShowGuide(false);
     };
 
+    window.addEventListener('pwa-prompt-ready', onPromptReady);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);
     return () => {
+      window.removeEventListener('pwa-prompt-ready', onPromptReady);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onAppInstalled);
     };
@@ -91,10 +104,12 @@ export default function PwaInstallButton({ mobile = false, onAfterClick }) {
   if (isInstalled) return null;
 
   const handleInstallClick = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
+    const promptEvent = deferredPrompt || (typeof window !== 'undefined' ? window.__pwaInstallPrompt : null);
+    if (promptEvent) {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
       if (choice?.outcome === 'accepted') {
+        window.__pwaInstallPrompt = null;
         setDeferredPrompt(null);
       }
       if (onAfterClick) onAfterClick();

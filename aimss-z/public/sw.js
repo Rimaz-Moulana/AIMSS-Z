@@ -1,13 +1,10 @@
-const CACHE_NAME = 'aimss-z-pwa-v2';
+const CACHE_NAME = 'aimss-z-pwa-v3';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
   '/images/aims.jpg',
   '/images/zahira.jpg',
-  '/images/president.jpeg',
-  '/images/secretary.jpeg',
-  '/images/tresurer.jpeg',
-  '/images/principal.jpg',
-  '/images/2025.jpeg'
 ];
 
 self.addEventListener('install', (event) => {
