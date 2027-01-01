@@ -4,8 +4,8 @@ services:
     runtime: node
     plan: free
     rootDir: backend
-    buildCommand: npm ci && npx prisma generate
-    startCommand: npm run start:prod
+    buildCommand: npm ci && npx prisma generate && npx prisma db push --skip-generate
+    startCommand: npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
