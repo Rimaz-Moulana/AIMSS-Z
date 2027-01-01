@@ -6,6 +6,7 @@ import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { uploadMaterialPdf, uploadExamPaperPdf, uploadCmsImage } from '../middleware/upload.js';
 import { ALLOWED_STREAMS, normalizeSubject } from '../lib/streams.js';
+import { DEFAULT_MODULE_ACCESS, MODULE_KEYS, resolveEffectiveModules } from '../lib/modules.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('SUPER_ADMIN', 'ADMIN', 'TEACHER'));
@@ -636,6 +637,139 @@ router.put('/appearance', async (req, res, next) => {
           data: { section: 'appearance', title: data.presetName, meta: data, isPublished: true },
         });
     res.json({ appearance: item.meta });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── Global Package & Module Access Settings ─────────────────────────────────
+const moduleAccessSchema = z.object({
+  packageName: z.string().trim().min(1).default('Enterprise'),
+  modules: z.record(z.boolean()),
+});
+
+router.get('/module-access', async (_req, res, next) => {
+  try {
+    const item = await prisma.cmsItem.findFirst({ where: { section: 'module_access' } });
+    const config = item?.meta && typeof item.meta === 'object'
+      ? {
+          packageName: item.meta.packageName || 'Enterprise',
+          modules: { ...DEFAULT_MODULE_ACCESS.modules, ...(item.meta.modules || {}) },
+        }
+      : DEFAULT_MODULE_ACCESS;
+    res.json(config);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put('/module-access', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+  try {
+    const data = moduleAccessSchema.parse(req.body);
+    const cleanModules = { ...DEFAULT_MODULE_ACCESS.modules };
+    for (const key of MODULE_KEYS) {
+      if (typeof data.modules[key] === 'boolean') {
+        cleanModules[key] = data.modules[key];
+      }
+    }
+    const payload = { packageName: data.packageName, modules: cleanModules };
+    const existing = await prisma.cmsItem.findFirst({ where: { section: 'module_access' } });
+    const item = existing
+      ? await prisma.cmsItem.update({
+          where: { id: existing.id },
+          data: { title: data.packageName, meta: payload },
+        })
+      : await prisma.cmsItem.create({
+          data: { section: 'module_access', title: data.packageName, meta: payload, isPublished: true },
+        });
+    res.json(item.meta);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── Per-Teacher & Per-Student Package / Feature Access Control ──────────────
+router.get('/user-access', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+  try {
+    const roleFilter = req.query.role ? String(req.query.role).toUpperCase() : undefined;
+    const [users, moduleItem] = await Promise.all([
+      prisma.user.findMany({
+        where: roleFilter && ['TEACHER', 'STUDENT', 'ADMIN'].includes(roleFilter)
+          ? { role: roleFilter }
+          : { role: { in: ['TEACHER', 'STUDENT', 'ADMIN'] } },
+        orderBy: [{ role: 'asc' }, { fullName: 'asc' }],
+        select: {
+          id: true,
+          identifier: true,
+          email: true,
+          fullName: true,
+          role: true,
+          stream: true,
+          isActive: true,
+          packageTier: true,
+          featureOverrides: true,
+          batch: { select: { id: true, name: true } },
+        },
+      }),
+      prisma.cmsItem.findFirst({ where: { section: 'module_access' } }),
+    ]);
+
+    const globalConfig = moduleItem?.meta && typeof moduleItem.meta === 'object' ? moduleItem.meta : DEFAULT_MODULE_ACCESS;
+    const enriched = users.map((u) => ({
+      ...u,
+      packageTier: u.packageTier || 'GLOBAL',
+      featureOverrides: u.featureOverrides && typeof u.featureOverrides === 'object' ? u.featureOverrides : {},
+      effectiveModules: resolveEffectiveModules(globalConfig, u),
+    }));
+    res.json({ users: enriched, globalConfig });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const userAccessSchema = z.object({
+  packageTier: z.enum(['GLOBAL', 'NORMAL', 'PREMIUM', 'ENTERPRISE', 'CUSTOM']).default('GLOBAL'),
+  featureOverrides: z.record(z.boolean().nullable()).optional().default({}),
+});
+
+router.put('/user-access/:id', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+  try {
+    const data = userAccessSchema.parse(req.body);
+    const cleanOverrides = {};
+    for (const key of MODULE_KEYS) {
+      if (typeof data.featureOverrides[key] === 'boolean') {
+        cleanOverrides[key] = data.featureOverrides[key];
+      }
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: req.params.id },
+      data: {
+        packageTier: data.packageTier,
+        featureOverrides: cleanOverrides,
+      },
+      select: {
+        id: true,
+        identifier: true,
+        email: true,
+        fullName: true,
+        role: true,
+        stream: true,
+        isActive: true,
+        packageTier: true,
+        featureOverrides: true,
+        batch: { select: { id: true, name: true } },
+      },
+    });
+
+    const moduleItem = await prisma.cmsItem.findFirst({ where: { section: 'module_access' } });
+    const globalConfig = moduleItem?.meta && typeof moduleItem.meta === 'object' ? moduleItem.meta : DEFAULT_MODULE_ACCESS;
+    res.json({
+      user: {
+        ...updated,
+        effectiveModules: resolveEffectiveModules(globalConfig, updated),
+      },
+    });
   } catch (err) {
     next(err);
   }

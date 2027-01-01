@@ -9,6 +9,7 @@ import {
   getRefreshExpiryDate,
 } from '../lib/jwt.js';
 import { requireAuth } from '../middleware/auth.js';
+import { DEFAULT_MODULE_ACCESS, resolveEffectiveModules } from '../lib/modules.js';
 
 const router = Router();
 
@@ -91,6 +92,10 @@ router.post('/login', async (req, res, next) => {
       },
     });
 
+    const moduleItem = await prisma.cmsItem.findFirst({ where: { section: 'module_access' } });
+    const globalModules = moduleItem?.meta && typeof moduleItem.meta === 'object' ? moduleItem.meta : DEFAULT_MODULE_ACCESS;
+    const effectiveModules = resolveEffectiveModules(globalModules, user);
+
     res.json({
       accessToken,
       refreshToken,
@@ -102,6 +107,9 @@ router.post('/login', async (req, res, next) => {
         role: user.role,
         batchId: user.batchId,
         batchName: user.batch?.name || null,
+        packageTier: user.packageTier || 'GLOBAL',
+        featureOverrides: user.featureOverrides || {},
+        effectiveModules,
       },
     });
   } catch (err) {
@@ -185,23 +193,30 @@ router.post('/logout', async (req, res, next) => {
 
 router.get('/me', requireAuth, async (req, res, next) => {
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
-      select: {
-        id: true,
-        identifier: true,
-        email: true,
-        fullName: true,
-        phone: true,
-        parentPhone: true,
-        role: true,
-        batchId: true,
-        maxDevices: true,
-        batch: { select: { id: true, name: true, stream: true, year: true } },
-        devices: { select: { id: true, deviceName: true, lastSeenAt: true } },
-      },
-    });
-    res.json({ user });
+    const [user, moduleItem] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: req.user.id },
+        select: {
+          id: true,
+          identifier: true,
+          email: true,
+          fullName: true,
+          phone: true,
+          parentPhone: true,
+          role: true,
+          batchId: true,
+          maxDevices: true,
+          packageTier: true,
+          featureOverrides: true,
+          batch: { select: { id: true, name: true, stream: true, year: true } },
+          devices: { select: { id: true, deviceName: true, lastSeenAt: true } },
+        },
+      }),
+      prisma.cmsItem.findFirst({ where: { section: 'module_access' } }),
+    ]);
+    const globalModules = moduleItem?.meta && typeof moduleItem.meta === 'object' ? moduleItem.meta : DEFAULT_MODULE_ACCESS;
+    const effectiveModules = user ? resolveEffectiveModules(globalModules, user) : DEFAULT_MODULE_ACCESS.modules;
+    res.json({ user: user ? { ...user, effectiveModules } : null });
   } catch (err) {
     next(err);
   }

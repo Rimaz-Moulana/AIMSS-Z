@@ -12,7 +12,7 @@ import {
   FaClipboardCheck,
   FaInbox,
   FaGlobe,
-  FaPalette,
+  FaCog,
   FaRobot,
   FaSignOutAlt,
 } from 'react-icons/fa';
@@ -37,19 +37,26 @@ export default function AdminLayout({ children }) {
     return <div className="container section">Loading Admin Command Center...</div>;
   }
 
-  const navItems = [
+  const em = user.effectiveModules || {};
+  const isSuperOrAdmin = ['SUPER_ADMIN', 'ADMIN'].includes(user.role);
+
+  const allNavItems = [
     { href: '/admin/dashboard', label: 'Overview', icon: <FaTachometerAlt /> },
-    { href: '/admin/batches', label: 'Batches', icon: <FaLayerGroup /> },
-    { href: '/admin/students', label: 'Students & Devices', icon: <FaUsers /> },
-    { href: '/admin/teachers', label: 'Teachers & Salary', icon: <FaChalkboardTeacher /> },
-    { href: '/admin/videos', label: 'Video Lessons', icon: <FaVideo /> },
-    { href: '/admin/materials', label: 'Study Materials', icon: <FaFilePdf /> },
-    { href: '/admin/exams', label: 'Exams & Analytics', icon: <FaClipboardCheck /> },
-    { href: '/admin/ai-papers', label: 'AI Paper Generator', icon: <FaRobot /> },
-    { href: '/admin/submissions', label: 'Submissions', icon: <FaInbox /> },
-    { href: '/admin/cms', label: 'Website CMS', icon: <FaGlobe /> },
-    { href: '/admin/settings', label: 'Appearance & AI', icon: <FaPalette /> },
+    { href: '/admin/batches', label: 'Batches', icon: <FaLayerGroup />, moduleKey: 'batches' },
+    { href: '/admin/students', label: 'Students & Devices', icon: <FaUsers />, moduleKey: 'students' },
+    { href: '/admin/teachers', label: 'Teachers & Salary', icon: <FaChalkboardTeacher />, moduleKey: 'teachers_salary' },
+    { href: '/admin/videos', label: 'Video Lessons', icon: <FaVideo />, moduleKey: 'videos' },
+    { href: '/admin/materials', label: 'Study Materials', icon: <FaFilePdf />, moduleKey: 'materials' },
+    { href: '/admin/exams', label: 'Exams & Analytics', icon: <FaClipboardCheck />, moduleKey: 'exams' },
+    { href: '/admin/ai-papers', label: 'AI Paper Generator', icon: <FaRobot />, moduleKey: 'ai_converter' },
+    { href: '/admin/submissions', label: 'Submissions', icon: <FaInbox />, moduleKey: 'submissions' },
+    { href: '/admin/cms', label: 'Website CMS', icon: <FaGlobe />, moduleKey: 'website' },
+    ...(isSuperOrAdmin ? [{ href: '/admin/settings', label: 'Settings', icon: <FaCog /> }] : []),
   ];
+
+  const navItems = allNavItems.filter(
+    (item) => !item.moduleKey || em[item.moduleKey] !== false
+  );
 
   const handleLogout = async () => {
     await logout();

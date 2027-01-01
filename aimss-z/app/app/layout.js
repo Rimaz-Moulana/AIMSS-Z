@@ -21,13 +21,17 @@ export default function StudentLayout({ children }) {
     return <div className="container section">Loading Student Portal...</div>;
   }
 
-  const navItems = [
+  const em = user.effectiveModules || {};
+  const allNavItems = [
     { href: '/app/dashboard', label: 'Dashboard', icon: <FaHome /> },
-    { href: '/app/videos', label: 'Video Lessons', icon: <FaVideo /> },
-    { href: '/app/materials', label: 'Study Materials', icon: <FaFilePdf /> },
-    { href: '/app/exams', label: 'Exam Room', icon: <FaClipboardList /> },
-    { href: '/app/results', label: 'Results & Rank', icon: <FaChartBar /> },
+    { href: '/app/videos', label: 'Video Lessons', icon: <FaVideo />, moduleKey: 'videos' },
+    { href: '/app/materials', label: 'Study Materials', icon: <FaFilePdf />, moduleKey: 'materials' },
+    { href: '/app/exams', label: 'Exam Room', icon: <FaClipboardList />, moduleKey: 'exams' },
+    { href: '/app/results', label: 'Results & Rank', icon: <FaChartBar />, moduleKey: 'analytics' },
   ];
+  const navItems = allNavItems.filter(
+    (item) => !item.moduleKey || em[item.moduleKey] !== false
+  );
 
   const handleLogout = async () => {
     await logout();
