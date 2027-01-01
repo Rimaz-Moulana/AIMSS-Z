@@ -31,7 +31,6 @@ export default function ClassSchedulePage() {
     startTime: '08:30',
     endTime: '11:00',
     intervalMinutes: 15,
-    hourlyRate: 2500,
     status: 'COMPLETED',
   });
 
@@ -56,7 +55,6 @@ export default function ClassSchedulePage() {
           ...f,
           teacherId: firstT.id,
           subject: firstSub?.subject || 'Physics',
-          ...(isAdmin && firstSub?.hourlyRate ? { hourlyRate: firstSub.hourlyRate } : {}),
         }));
       }
       if (!sessionForm.batchId && bRes.batches?.length > 0) {
@@ -72,13 +70,10 @@ export default function ClassSchedulePage() {
   }, [user, loadAll]);
 
   const handleTeacherOrSubjectChange = (newTeacherId, newSubject) => {
-    const t = teachers.find((x) => x.id === newTeacherId);
-    const matchedSub = t?.teacherSubjects?.find((s) => s.subject === newSubject);
     setSessionForm((f) => ({
       ...f,
       teacherId: newTeacherId,
       subject: newSubject,
-      ...(isAdmin && matchedSub?.hourlyRate ? { hourlyRate: matchedSub.hourlyRate } : {}),
     }));
   };
 
@@ -96,19 +91,10 @@ export default function ClassSchedulePage() {
         endTime: sessionForm.endTime,
         intervalMinutes: Number(sessionForm.intervalMinutes || 0),
         status: sessionForm.status,
-        ...(isAdmin
-          ? {
-              teacherId: sessionForm.teacherId,
-              hourlyRate: Number(sessionForm.hourlyRate),
-            }
-          : {}),
+        ...(isAdmin ? { teacherId: sessionForm.teacherId } : {}),
       };
       await apiPost('/api/teachers/sessions', payload);
-      setNotice(
-        isAdmin
-          ? 'Class session logged and synced with monthly payroll!'
-          : 'Class session logged! Admin payroll records are updated automatically.'
-      );
+      setNotice('Class session logged! Monthly payroll records are updated automatically.');
       setSessionForm((f) => ({ ...f, topic: '' }));
       await loadAll();
     } catch (err) {
@@ -130,7 +116,6 @@ export default function ClassSchedulePage() {
         startTime: editingSession.startTime,
         endTime: editingSession.endTime,
         intervalMinutes: Number(editingSession.intervalMinutes || 0),
-        hourlyRate: Number(editingSession.hourlyRate),
         status: editingSession.status,
       });
       setEditingSession(null);
@@ -221,14 +206,6 @@ export default function ClassSchedulePage() {
               {sessionsData.summary?.totalHours || 0} hrs
             </strong>
           </div>
-          {isAdmin && (
-            <div>
-              <div style={{ fontSize: '0.78rem', opacity: 0.7 }}>Monthly Total Pay</div>
-              <strong style={{ fontSize: '1.25rem', color: 'var(--secondary-color)' }}>
-                Rs. {Number(sessionsData.summary?.totalAmount || 0).toLocaleString()}
-              </strong>
-            </div>
-          )}
         </div>
       </div>
 
@@ -314,18 +291,6 @@ export default function ClassSchedulePage() {
               placeholder="e.g. 15"
             />
           </div>
-          {isAdmin && (
-            <div className={styles.field}>
-              <label>Hourly Rate (LKR/hr)</label>
-              <input
-                className={styles.input}
-                type="number"
-                value={sessionForm.hourlyRate}
-                onChange={(e) => setSessionForm({ ...sessionForm, hourlyRate: e.target.value })}
-                required
-              />
-            </div>
-          )}
           <div className={styles.field}>
             <label>Topic / Notes</label>
             <input
@@ -342,7 +307,7 @@ export default function ClassSchedulePage() {
               value={sessionForm.status}
               onChange={(e) => setSessionForm({ ...sessionForm, status: e.target.value })}
             >
-              <option value="COMPLETED">Completed (Billable)</option>
+              <option value="COMPLETED">Completed</option>
               <option value="SCHEDULED">Scheduled (Upcoming)</option>
             </select>
           </div>
@@ -399,16 +364,6 @@ export default function ClassSchedulePage() {
               />
             </div>
             <div className={styles.field}>
-              <label>Hourly Rate (LKR)</label>
-              <input
-                className={styles.input}
-                type="number"
-                value={editingSession.hourlyRate}
-                onChange={(e) => setEditingSession({ ...editingSession, hourlyRate: e.target.value })}
-                required
-              />
-            </div>
-            <div className={styles.field}>
               <label>Status</label>
               <select
                 className={styles.select}
@@ -443,8 +398,7 @@ export default function ClassSchedulePage() {
                 <th>End Time</th>
                 <th>Interval</th>
                 <th>Net Duration</th>
-                {isAdmin && <th>Rate</th>}
-                {isAdmin && <th>Pay (Rs.)</th>}
+                <th>Topic</th>
                 <th>Status</th>
                 {isAdmin && <th>Actions</th>}
               </tr>
@@ -460,8 +414,7 @@ export default function ClassSchedulePage() {
                   <td>{s.endTime}</td>
                   <td>{s.intervalMinutes || 0} mins</td>
                   <td>{(s.durationMinutes / 60).toFixed(2)} hrs ({s.durationMinutes}m)</td>
-                  {isAdmin && <td>Rs. {s.hourlyRate}</td>}
-                  {isAdmin && <td><strong>Rs. {Number(s.totalAmount || 0).toLocaleString()}</strong></td>}
+                  <td>{s.topic || '-'}</td>
                   <td>
                     <span className={`${styles.badge} ${s.status === 'COMPLETED' ? styles.badgeSuccess : styles.badgeWarning}`}>
                       {s.status}
@@ -477,7 +430,7 @@ export default function ClassSchedulePage() {
               ))}
               {(!sessionsData.sessions || sessionsData.sessions.length === 0) && (
                 <tr>
-                  <td colSpan={isAdmin ? 12 : 8}>No class sessions recorded for this month yet.</td>
+                  <td colSpan={isAdmin ? 11 : 9}>No class sessions recorded for this month yet.</td>
                 </tr>
               )}
             </tbody>
