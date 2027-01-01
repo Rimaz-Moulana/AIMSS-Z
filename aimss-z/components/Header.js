@@ -7,6 +7,7 @@ import { useTheme } from '../app/context/ThemeContext';
 import { useAuth } from '../app/context/AuthContext';
 import { useCms } from '../app/context/CmsContext';
 import { resolveAssetUrl } from '@/utils/api';
+import PwaInstallButton from './PwaInstallButton';
 import styles from './Header.module.css';
 
 const Header = () => {
@@ -59,6 +60,7 @@ const Header = () => {
                     >
                         {portalLabel}
                     </Link>
+                    <PwaInstallButton />
                 </nav>
                 <button
                     onClick={toggleTheme}
@@ -98,6 +100,7 @@ const Header = () => {
                         >
                             {portalLabel}
                         </Link>
+                        <PwaInstallButton mobile onAfterClick={toggleMenu} />
                     </motion.nav>
                 )}
             </AnimatePresence>

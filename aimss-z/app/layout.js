@@ -13,15 +13,15 @@ export const metadata = {
   metadataBase: new URL('https://zahirascienceunion.org'),
   manifest: '/manifest.json',
   icons: {
-    icon: '/images/aims.jpg',
-    apple: '/images/aims.jpg',
+    icon: '/icons/icon-192.png',
+    apple: '/icons/apple-touch-icon.png',
   },
 };
 
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0f766e',
+  themeColor: '#1E3A8A',
 };
 
 export default function RootLayout({ children }) {
@@ -29,9 +29,10 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#0f766e" />
-        <link rel="apple-touch-icon" href="/images/aims.jpg" />
+        <meta name="theme-color" content="#1E3A8A" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="AIMSS@Z" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
       <body className={`${inter.variable} ${roboto.variable}`}>
