@@ -173,12 +173,12 @@ export default function ClassSchedulePage() {
       )}
 
       {/* Month / Year / Teacher Filter */}
-      <div className={styles.card} style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-        <div className={styles.field} style={{ marginBottom: 0, width: 110 }}>
+      <div className={styles.card} style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <div className={styles.field} style={{ marginBottom: 0, flex: '1 1 100px', minWidth: 0 }}>
           <label>Year</label>
           <input className={styles.input} type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} />
         </div>
-        <div className={styles.field} style={{ marginBottom: 0, width: 160 }}>
+        <div className={styles.field} style={{ marginBottom: 0, flex: '1 1 140px', minWidth: 0 }}>
           <label>Month</label>
           <select className={styles.select} value={month} onChange={(e) => setMonth(Number(e.target.value))}>
             {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
@@ -189,7 +189,7 @@ export default function ClassSchedulePage() {
           </select>
         </div>
         {isAdmin && (
-          <div className={styles.field} style={{ marginBottom: 0, minWidth: 210 }}>
+          <div className={styles.field} style={{ marginBottom: 0, flex: '1 1 180px', minWidth: 0 }}>
             <label>Filter by Teacher</label>
             <select className={styles.select} value={filterTeacherId} onChange={(e) => setFilterTeacherId(e.target.value)}>
               <option value="">All Teachers</option>
@@ -199,7 +199,7 @@ export default function ClassSchedulePage() {
             </select>
           </div>
         )}
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '1.5rem' }}>
+        <div style={{ flex: '1 1 130px', display: 'flex', justifyContent: 'flex-end' }}>
           <div>
             <div style={{ fontSize: '0.78rem', opacity: 0.7 }}>Monthly Net Hours</div>
             <strong style={{ fontSize: '1.25rem', color: 'var(--primary-color)' }}>

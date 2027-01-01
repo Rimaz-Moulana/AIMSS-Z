@@ -448,7 +448,7 @@ export default function AdminSettingsPage() {
 
       {/* TAB 2: PER-TEACHER & PER-STUDENT ACCESS CONTROL */}
       {activeTab === 'users' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 380px) 1fr', gap: '1rem', alignItems: 'start' }}>
+        <div className={styles.gridTwo} style={{ alignItems: 'start' }}>
           <div className={styles.card} style={{ marginBottom: 0 }}>
             <h3 style={{ marginBottom: '0.5rem' }}>Select Teacher or Student</h3>
             <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.65rem' }}>

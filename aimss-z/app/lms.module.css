@@ -1,13 +1,16 @@
 .lmsShell {
   display: grid;
-  grid-template-columns: 265px 1fr;
+  grid-template-columns: 265px minmax(0, 1fr);
   min-height: calc(100vh - 72px);
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   background: var(--background-color);
 }
 
 @media (max-width: 960px) {
   .lmsShell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -19,16 +22,60 @@
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+  min-width: 0;
+}
+
+.mobileBar {
+  display: none;
+}
+
+.sidebarNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
 }
 
 @media (max-width: 960px) {
   .sidebar {
     border-right: none;
     border-bottom: 1px solid var(--border-color);
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 0.75rem;
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .mobileBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .mobileMenuBtn {
+    display: inline-flex;
+    align-items: center;
     gap: 0.45rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-elevated);
+    color: var(--text-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .sidebarNav {
+    display: none;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .sidebarNavOpen {
+    display: flex;
   }
 }
 
@@ -111,11 +158,13 @@
   padding: 1.75rem 2rem;
   max-width: 1280px;
   width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 @media (max-width: 768px) {
   .mainContent {
-    padding: 1.15rem;
+    padding: 1rem;
   }
 }
 
@@ -176,18 +225,33 @@
   padding: 1.4rem;
   margin-bottom: 1.25rem;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .gridTwo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.25rem;
 }
 
 .formGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1.05rem;
+  }
+
+  .statsGrid,
+  .gridTwo,
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
 }
 
 .field {
@@ -195,6 +259,7 @@
   flex-direction: column;
   gap: 0.4rem;
   margin-bottom: 0.75rem;
+  min-width: 0;
 }
 
 .field label {
@@ -206,7 +271,10 @@
 .input,
 .select,
 .textarea {
-  padding: 0.62rem 0.85rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.65rem 0.85rem;
   border: 1px solid var(--border-color);
   border-radius: 10px;
   font-size: 0.92rem;
