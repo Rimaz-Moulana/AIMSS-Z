@@ -37,7 +37,13 @@ router.get('/', async (req, res, next) => {
         createdAt: true,
       },
     });
-    res.json({ teachers, allowedSubjects: ALL_SUBJECTS });
+    const sanitized = isAdmin(req)
+      ? teachers
+      : teachers.map((t) => ({
+          ...t,
+          teacherSubjects: t.teacherSubjects.map((s) => ({ id: s.id, subject: s.subject })),
+        }));
+    res.json({ teachers: sanitized, allowedSubjects: ALL_SUBJECTS });
   } catch (err) {
     next(err);
   }
@@ -160,21 +166,26 @@ router.get('/sessions', async (req, res, next) => {
       },
     });
 
+    const adminView = isAdmin(req);
     const completedSessions = sessions.filter((s) => s.status === 'COMPLETED');
     const totalMinutes = completedSessions.reduce((sum, s) => sum + s.durationMinutes, 0);
     const totalHours = Math.round((totalMinutes / 60) * 100) / 100;
     const totalAmount = Math.round(completedSessions.reduce((sum, s) => sum + s.totalAmount, 0) * 100) / 100;
 
+    const visibleSessions = adminView
+      ? sessions
+      : sessions.map(({ hourlyRate: _hr, totalAmount: _ta, ...rest }) => rest);
+
     res.json({
       year,
       month,
-      sessions,
+      sessions: visibleSessions,
       summary: {
         sessionCount: sessions.length,
         completedCount: completedSessions.length,
         totalMinutes,
         totalHours,
-        totalAmount,
+        ...(adminView ? { totalAmount } : {}),
       },
     });
   } catch (err) {
@@ -242,6 +253,10 @@ router.post('/sessions', async (req, res, next) => {
       },
     });
 
+    if (!isAdmin(req)) {
+      const { hourlyRate: _hr, totalAmount: _ta, ...safeSession } = session;
+      return res.status(201).json({ session: safeSession });
+    }
     res.status(201).json({ session });
   } catch (err) {
     next(err);
@@ -328,8 +343,8 @@ router.delete('/sessions/:id', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, 
   }
 });
 
-// ── Monthly Teacher Salary Summary & Payroll ────────────────────────────────
-router.get('/salary-summary', async (req, res, next) => {
+// ── Monthly Teacher Salary Summary & Payroll (Admin Only) ───────────────────
+router.get('/salary-summary', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
   try {
     const now = new Date();
     const year = req.query.year ? Number(req.query.year) : now.getUTCFullYear();
@@ -476,19 +491,20 @@ router.post('/salary-summary/pay', requireRole('SUPER_ADMIN', 'ADMIN'), async (r
   }
 });
 
-// ── Two-Table Official Monthly Payment Sheet (Excel-Editable by Super Admin) ─
-router.get('/payment-sheet', async (req, res, next) => {
+// ── Two-Table Official Monthly Payment Sheet (Admin Only, Excel-Editable) ───
+router.get('/payment-sheet', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
   try {
     const now = new Date();
     const year = req.query.year ? Number(req.query.year) : now.getUTCFullYear();
     const month = req.query.month ? Number(req.query.month) : now.getUTCMonth() + 1;
     const key = `${year}-${String(month).padStart(2, '0')}`;
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true';
 
     const existing = await prisma.cmsItem.findFirst({
       where: { section: 'payment_sheet', title: key },
     });
 
-    if (existing?.meta && typeof existing.meta === 'object') {
+    if (!forceRefresh && existing?.meta && typeof existing.meta === 'object') {
       return res.json({ year, month, sheet: existing.meta });
     }
 

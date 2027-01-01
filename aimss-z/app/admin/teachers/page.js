@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { apiGet, apiPost, apiPut, apiDelete } from '@/utils/api';
 import { useAuth } from '@/app/context/AuthContext';
 import styles from '../../lms.module.css';
@@ -26,11 +28,18 @@ function buildEmptyRow(batchYears) {
 
 export default function AdminTeachersPage() {
   const { user } = useAuth();
+  const router = useRouter();
   const isAdmin = user && ['SUPER_ADMIN', 'ADMIN'].includes(user.role);
   const isSuperAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN';
 
+  useEffect(() => {
+    if (user && !isAdmin) {
+      router.replace('/admin/schedule');
+    }
+  }, [user, isAdmin, router]);
+
   const now = new Date();
-  const [tab, setTab] = useState('schedule'); // 'schedule' | 'sheet' | 'salary' | 'teachers'
+  const [tab, setTab] = useState('sheet'); // 'sheet' | 'salary' | 'teachers'
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [filterTeacherId, setFilterTeacherId] = useState('');
@@ -532,30 +541,32 @@ export default function AdminTeachersPage() {
     );
   };
 
+  if (!isAdmin) {
+    return <div className="container section">Redirecting to Class Schedule...</div>;
+  }
+
   return (
     <div>
       <div className={styles.pageHeader}>
         <div>
-          <h1 style={{ marginBottom: '0.2rem' }}>Teachers, Class Schedule &amp; Monthly Salary</h1>
+          <h1 style={{ marginBottom: '0.2rem' }}>Teachers &amp; Monthly Salary</h1>
           <p style={{ opacity: 0.8, fontSize: '0.9rem' }}>
-            Interval-adjusted duration, 2-table Excel-editable Monthly Payment Sheet, CSV/PDF download &amp; payroll
+            2-table Excel-editable Monthly Payment Sheet, CSV/PDF download, payroll &amp; hourly rates (Admin Only)
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button onClick={() => setTab('schedule')} className={`btn ${tab === 'schedule' ? 'btn-primary' : 'btn-secondary'}`}>
-            Class Schedule
-          </button>
           <button onClick={() => setTab('sheet')} className={`btn ${tab === 'sheet' ? 'btn-primary' : 'btn-secondary'}`}>
             2-Table Payment Sheet
           </button>
           <button onClick={() => setTab('salary')} className={`btn ${tab === 'salary' ? 'btn-primary' : 'btn-secondary'}`}>
             Monthly Payroll
           </button>
-          {isAdmin && (
-            <button onClick={() => setTab('teachers')} className={`btn ${tab === 'teachers' ? 'btn-primary' : 'btn-secondary'}`}>
-              Teachers &amp; Rates
-            </button>
-          )}
+          <button onClick={() => setTab('teachers')} className={`btn ${tab === 'teachers' ? 'btn-primary' : 'btn-secondary'}`}>
+            Teachers &amp; Rates
+          </button>
+          <Link href="/admin/schedule" className="btn btn-secondary">
+            📅 Class Schedule →
+          </Link>
         </div>
       </div>
 
@@ -857,6 +868,21 @@ export default function AdminTeachersPage() {
             </div>
 
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const res = await apiGet(`/api/teachers/payment-sheet?year=${year}&month=${month}&refresh=1`);
+                    if (res?.sheet) setPaymentSheet(res.sheet);
+                    setNotice('Payment sheet synced with latest Class Schedule sessions!');
+                  } catch (err) {
+                    setError(err.message);
+                  }
+                }}
+                className="btn btn-secondary"
+              >
+                🔄 Sync from Schedule
+              </button>
               <button type="button" onClick={() => downloadSheetCsv('both')} className="btn btn-secondary">
                 Download Full Excel (CSV)
               </button>

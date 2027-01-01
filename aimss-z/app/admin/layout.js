@@ -7,6 +7,7 @@ import {
   FaLayerGroup,
   FaUsers,
   FaChalkboardTeacher,
+  FaCalendarAlt,
   FaVideo,
   FaFilePdf,
   FaClipboardCheck,
@@ -44,7 +45,10 @@ export default function AdminLayout({ children }) {
     { href: '/admin/dashboard', label: 'Overview', icon: <FaTachometerAlt /> },
     { href: '/admin/batches', label: 'Batches', icon: <FaLayerGroup />, moduleKey: 'batches' },
     { href: '/admin/students', label: 'Students & Devices', icon: <FaUsers />, moduleKey: 'students' },
-    { href: '/admin/teachers', label: 'Teachers & Salary', icon: <FaChalkboardTeacher />, moduleKey: 'teachers_salary' },
+    { href: '/admin/schedule', label: 'Class Schedule', icon: <FaCalendarAlt /> },
+    ...(isSuperOrAdmin
+      ? [{ href: '/admin/teachers', label: 'Teachers & Salary', icon: <FaChalkboardTeacher />, moduleKey: 'teachers_salary' }]
+      : []),
     { href: '/admin/videos', label: 'Video Lessons', icon: <FaVideo />, moduleKey: 'videos' },
     { href: '/admin/materials', label: 'Study Materials', icon: <FaFilePdf />, moduleKey: 'materials' },
     { href: '/admin/exams', label: 'Exams & Analytics', icon: <FaClipboardCheck />, moduleKey: 'exams' },
