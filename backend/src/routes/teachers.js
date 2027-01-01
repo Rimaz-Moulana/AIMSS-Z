@@ -343,8 +343,8 @@ router.delete('/sessions/:id', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, 
   }
 });
 
-// ── Monthly Teacher Salary Summary & Payroll (Admin Only) ───────────────────
-router.get('/salary-summary', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+// ── Monthly Teacher Salary Summary & Payroll (Super Admin Only) ─────────────
+router.get('/salary-summary', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
     const now = new Date();
     const year = req.query.year ? Number(req.query.year) : now.getUTCFullYear();
@@ -430,7 +430,7 @@ const paySchema = z.object({
   notes: z.string().trim().optional().default(''),
 });
 
-router.post('/salary-summary/pay', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+router.post('/salary-summary/pay', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
     const data = paySchema.parse(req.body);
     const startDate = new Date(Date.UTC(data.year, data.month - 1, 1, 0, 0, 0));
@@ -491,8 +491,8 @@ router.post('/salary-summary/pay', requireRole('SUPER_ADMIN', 'ADMIN'), async (r
   }
 });
 
-// ── Two-Table Official Monthly Payment Sheet (Admin Only, Excel-Editable) ───
-router.get('/payment-sheet', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+// ── Two-Table Official Monthly Payment Sheet (Super Admin Only, Excel-Editable) ─
+router.get('/payment-sheet', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
     const now = new Date();
     const year = req.query.year ? Number(req.query.year) : now.getUTCFullYear();
@@ -574,7 +574,7 @@ router.get('/payment-sheet', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, re
   }
 });
 
-router.put('/payment-sheet', requireRole('SUPER_ADMIN', 'ADMIN'), async (req, res, next) => {
+router.put('/payment-sheet', requireRole('SUPER_ADMIN'), async (req, res, next) => {
   try {
     const year = Number(req.body?.year);
     const month = Number(req.body?.month);

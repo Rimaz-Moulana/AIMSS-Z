@@ -10,6 +10,7 @@ const SUBJECT_OPTIONS = ['Biology', 'Combined Maths', 'Physics', 'Chemistry'];
 export default function ClassSchedulePage() {
   const { user } = useAuth();
   const isAdmin = user && ['SUPER_ADMIN', 'ADMIN'].includes(user.role);
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
@@ -154,7 +155,7 @@ export default function ClassSchedulePage() {
               : 'Log your class sessions, doing dates, period times, and interval / break durations'}
           </p>
         </div>
-        {isAdmin && (
+        {isSuperAdmin && (
           <Link href="/admin/teachers" className="btn btn-secondary">
             Open Teachers &amp; Salary →
           </Link>

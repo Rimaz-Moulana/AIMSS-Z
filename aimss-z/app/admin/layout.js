@@ -47,13 +47,14 @@ export default function AdminLayout({ children }) {
 
   const em = user.effectiveModules || {};
   const isSuperOrAdmin = ['SUPER_ADMIN', 'ADMIN'].includes(user.role);
+  const isSuperAdmin = user.role === 'SUPER_ADMIN';
 
   const allNavItems = [
     { href: '/admin/dashboard', label: 'Overview', icon: <FaTachometerAlt /> },
     { href: '/admin/batches', label: 'Batches', icon: <FaLayerGroup />, moduleKey: 'batches' },
     { href: '/admin/students', label: 'Students & Devices', icon: <FaUsers />, moduleKey: 'students' },
     { href: '/admin/schedule', label: 'Class Schedule', icon: <FaCalendarAlt /> },
-    ...(isSuperOrAdmin
+    ...(isSuperAdmin
       ? [{ href: '/admin/teachers', label: 'Teachers & Salary', icon: <FaChalkboardTeacher />, moduleKey: 'teachers_salary' }]
       : []),
     { href: '/admin/videos', label: 'Video Lessons', icon: <FaVideo />, moduleKey: 'videos' },

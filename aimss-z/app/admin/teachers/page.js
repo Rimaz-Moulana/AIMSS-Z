@@ -30,13 +30,13 @@ export default function AdminTeachersPage() {
   const { user } = useAuth();
   const router = useRouter();
   const isAdmin = user && ['SUPER_ADMIN', 'ADMIN'].includes(user.role);
-  const isSuperAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN';
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
   useEffect(() => {
-    if (user && !isAdmin) {
+    if (user && !isSuperAdmin) {
       router.replace('/admin/schedule');
     }
-  }, [user, isAdmin, router]);
+  }, [user, isSuperAdmin, router]);
 
   const now = new Date();
   const [tab, setTab] = useState('sheet'); // 'sheet' | 'salary' | 'teachers'
@@ -541,7 +541,7 @@ export default function AdminTeachersPage() {
     );
   };
 
-  if (!isAdmin) {
+  if (!isSuperAdmin) {
     return <div className="container section">Redirecting to Class Schedule...</div>;
   }
 
