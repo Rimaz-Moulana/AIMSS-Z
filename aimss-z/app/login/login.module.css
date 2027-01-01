@@ -1,0 +1,358 @@
+.pageWrap {
+  min-height: calc(100vh - 76px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(30, 58, 138, 0.12), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(249, 115, 22, 0.12), transparent 40%),
+    var(--background-color);
+}
+
+.splitCard {
+  width: 100%;
+  max-width: 1040px;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+}
+
+@media (max-width: 880px) {
+  .splitCard {
+    grid-template-columns: 1fr;
+    max-width: 500px;
+  }
+}
+
+.heroPanel {
+  position: relative;
+  padding: 2.75rem 2.5rem;
+  color: #ffffff;
+  background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 58%, #1d4ed8 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow: hidden;
+}
+
+.heroPanelStaff {
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 48%, #7c2d12 100%);
+}
+
+.heroGlow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(249, 115, 22, 0.32), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(56, 189, 248, 0.2), transparent 45%);
+  pointer-events: none;
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+
+.brandLogo {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.brandName {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.brandSub {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.portalBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 1rem;
+  backdrop-filter: blur(8px);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.28);
+}
+
+.heroTitle {
+  font-size: 1.85rem;
+  line-height: 1.2;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.02em;
+}
+
+.heroDesc {
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.84);
+  margin-bottom: 1.75rem;
+}
+
+.featureList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.featureItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.featureIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(249, 115, 22, 0.22);
+  color: #fdba74;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.featureTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 0.1rem;
+}
+
+.featureSub {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.heroFooter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.formPanel {
+  padding: 2.75rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--surface);
+}
+
+@media (max-width: 520px) {
+  .heroPanel,
+  .formPanel {
+    padding: 1.75rem 1.35rem;
+  }
+}
+
+.roleTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  padding: 0.35rem;
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+  margin-bottom: 1.75rem;
+}
+
+.roleTab {
+  border: none;
+  background: transparent;
+  color: var(--muted-color);
+  padding: 0.65rem 0.75rem;
+  border-radius: 9px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 160ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.roleTabActive {
+  background: #1e3a8a;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+}
+
+.roleTabActiveStaff {
+  background: #f97316;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
+}
+
+.formHeading {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-color);
+  margin-bottom: 0.35rem;
+  letter-spacing: -0.015em;
+}
+
+.formSub {
+  font-size: 0.88rem;
+  color: var(--muted-color);
+  margin-bottom: 1.5rem;
+}
+
+.errorBox {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  color: #dc2626;
+  padding: 0.8rem 0.95rem;
+  border-radius: 10px;
+  margin-bottom: 1.15rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.inputGroup {
+  margin-bottom: 1.15rem;
+}
+
+.label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-color);
+  margin-bottom: 0.45rem;
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inputControl {
+  width: 100%;
+  padding: 0.78rem 0.95rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color);
+  background: var(--surface-elevated);
+  color: var(--text-color);
+  font-size: 0.94rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.inputControl:focus {
+  outline: none;
+  border-color: #1e3a8a;
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+}
+
+.inputWithBtn {
+  padding-right: 4.5rem;
+}
+
+.togglePassBtn {
+  position: absolute;
+  right: 0.6rem;
+  background: transparent;
+  border: none;
+  color: var(--muted-color);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+}
+
+.togglePassBtn:hover {
+  color: var(--text-color);
+  background: var(--border-color);
+}
+
+.submitBtn {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: none;
+  border-radius: 11px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 150ms ease, opacity 150ms ease;
+  box-shadow: 0 8px 20px rgba(30, 58, 138, 0.25);
+  margin-top: 0.35rem;
+}
+
+.submitBtnStaff {
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28);
+}
+
+.submitBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.submitBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.infoBanner {
+  margin-top: 1.4rem;
+  padding: 0.9rem 1rem;
+  border-radius: 11px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted-color);
+}
+
+.infoBanner strong {
+  color: var(--text-color);
+}
